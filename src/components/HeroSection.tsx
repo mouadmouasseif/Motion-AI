@@ -1,0 +1,261 @@
+import React, { useRef } from 'react';
+import { ArrowRight, ChevronDown } from 'lucide-react';
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from 'motion/react';
+import { FOUNDER_WEBSITE, MotionApplication } from '../data/ecosystem';
+import { useLanguage } from '../i18n/LanguageContext';
+import { getApplications } from '../i18n/translations';
+import { triggerHaptic } from '../utils/haptics';
+import { CampaignVisual } from './BrandMark';
+import { HeroMotionField3D } from './three/HeroMotionField3D';
+import { TiltCard3D } from './TiltCard3D';
+
+interface HeroSectionProps {
+  onExploreApplications: () => void;
+  onDiscoverMotion: () => void;
+  onSelectApp: (slug: string) => void;
+}
+
+export const HeroSection: React.FC<HeroSectionProps> = ({
+  onExploreApplications,
+  onDiscoverMotion,
+  onSelectApp,
+}) => {
+  const { language, t } = useLanguage();
+  const applications = getApplications(language);
+  const heroRef = useRef<HTMLElement>(null);
+  const prefersReduced = useReducedMotion();
+
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+
+  const gridY = useTransform(
+    scrollYProgress,
+    [0, 1],
+    prefersReduced ? [0, 0] : [0, 56]
+  );
+  const purpleY = useTransform(
+    scrollYProgress,
+    [0, 1],
+    prefersReduced ? [0, 0] : [0, 96]
+  );
+  const cyanY = useTransform(
+    scrollYProgress,
+    [0, 1],
+    prefersReduced ? [0, 0] : [0, -64]
+  );
+  const visualY = useTransform(
+    scrollYProgress,
+    [0, 1],
+    prefersReduced ? [0, 0] : [0, 34]
+  );
+
+  return (
+    <section
+      ref={heroRef}
+      id="home"
+      className="relative min-h-[92vh] flex flex-col justify-between pt-24 pb-10 overflow-hidden bg-[#070710]"
+    >
+      {/* Interactive 3D WebGL Biomechanics Trajectory Backdrop */}
+      <HeroMotionField3D />
+
+      {/* Parallax atmospheric grid & radial purple / cyan depth field */}
+      <motion.div
+        aria-hidden="true"
+        style={{ y: gridY, willChange: prefersReduced ? undefined : 'transform' }}
+        className="pointer-events-none absolute -inset-y-12 inset-x-0 motion-grid-bg opacity-50"
+      />
+      <motion.div
+        aria-hidden="true"
+        style={{ y: purpleY, willChange: prefersReduced ? undefined : 'transform' }}
+        animate={
+          prefersReduced
+            ? undefined
+            : { opacity: [0.42, 0.62, 0.42], scale: [1, 1.05, 1] }
+        }
+        transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
+        className="pointer-events-none absolute -top-40 -left-32 w-[560px] h-[560px] rounded-full bg-[#8D3CFF]/22 blur-[130px]"
+      />
+      <motion.div
+        aria-hidden="true"
+        style={{ y: cyanY, willChange: prefersReduced ? undefined : 'transform' }}
+        animate={
+          prefersReduced
+            ? undefined
+            : { opacity: [0.3, 0.5, 0.3], scale: [1, 1.06, 1] }
+        }
+        transition={{
+          duration: 11,
+          repeat: Infinity,
+          ease: 'easeInOut',
+          delay: 1.5,
+        }}
+        className="pointer-events-none absolute top-1/4 -right-40 w-[520px] h-[520px] rounded-full bg-[#24D9FF]/16 blur-[140px]"
+      />
+
+      <div className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 my-auto py-8 lg:py-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
+          {/* Left Column: Editorial Headline & Proposition */}
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-6 flex flex-col justify-center"
+          >
+            <p className="text-xs sm:text-sm font-medium tracking-[0.2em] uppercase text-[#24D9FF] mb-5">
+              {t.hero.eyebrow}
+            </p>
+
+            <h1 className="font-display text-5xl sm:text-6xl xl:text-[4.5rem] font-extrabold uppercase tracking-tight leading-[0.95] text-white text-balance">
+              {t.hero.headlinePrefix}{' '}
+              <span className="bg-gradient-to-r from-[#8D3CFF] via-[#A96BFF] to-[#24D9FF] bg-clip-text text-transparent">
+                {t.hero.headlineAccent}
+              </span>
+            </h1>
+
+            <p className="mt-6 text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl">
+              {t.hero.subtitle}
+            </p>
+
+            <div className="mt-8 flex flex-wrap items-center gap-4">
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic('tap');
+                  onExploreApplications();
+                }}
+                className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-sm font-semibold tracking-wider uppercase text-white rounded-lg bg-[#8D3CFF] hover:bg-[#7A28F0] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#24D9FF] shadow-[0_0_32px_-4px_rgba(141,60,255,0.75)]"
+              >
+                <span>{t.hero.primaryCta}</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic('soft');
+                  onDiscoverMotion();
+                }}
+                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 text-sm font-medium text-slate-200 hover:text-white rounded-lg border border-white/15 hover:border-[#24D9FF]/60 bg-white/[0.02] hover:bg-white/[0.05] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#24D9FF]"
+              >
+                <span>{t.hero.secondaryCta}</span>
+                <ChevronDown className="w-4 h-4 text-[#24D9FF]" />
+              </button>
+            </div>
+
+            <div className="mt-10 pt-6 border-t border-white/10 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-400">
+              <span>{t.hero.sportsRowing}</span>
+              <span aria-hidden="true" className="text-slate-600">·</span>
+              <span>{t.hero.sportsBasketball}</span>
+              <span aria-hidden="true" className="text-slate-600">·</span>
+              <span>{t.hero.sportsSailing}</span>
+              <span aria-hidden="true" className="text-slate-600">·</span>
+              <a
+                href={FOUNDER_WEBSITE}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-slate-300 hover:text-[#24D9FF] transition-colors"
+              >
+                {t.hero.foundedBy}
+              </a>
+            </div>
+          </motion.div>
+
+          {/* Right Column: Cinematic Multi-Sport Campaign Showcase with 3D Tilt & Parallax Depth */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.98 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1], delay: 0.08 }}
+            className="lg:col-span-6 flex"
+          >
+            <TiltCard3D maxTilt={2.2} className="w-full flex">
+            <div className="relative w-full min-h-[340px] sm:min-h-[420px] lg:min-h-[480px] rounded-2xl overflow-hidden border border-white/12 bg-[#0D0E1B] shadow-[0_24px_80px_-24px_rgba(36,217,255,0.22)]">
+              <div
+                aria-hidden="true"
+                className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#24D9FF]/60 to-transparent z-20"
+              />
+              <motion.div
+                style={{
+                  y: visualY,
+                  scale: prefersReduced ? 1 : 1.07,
+                  willChange: prefersReduced ? undefined : 'transform',
+                }}
+                className="w-full h-full"
+              >
+                <CampaignVisual
+                  src="/assets/aistudio/10_2e9863eb.png"
+                  alt="MOTION AI unified multi-sport ecosystem featuring basketball, rowing, and sailing athletes"
+                  title="MOTION AI"
+                  className="w-full h-full"
+                  imgClassName="object-cover object-[50%_28%] scale-[1.08]"
+                  scrim={false}
+                />
+              </motion.div>
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070710] via-[#070710]/20 to-[#070710]/45"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#070710]/55 via-transparent to-[#070710]/35"
+              />
+
+              <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8 z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                  <p className="text-xs font-medium tracking-[0.18em] uppercase text-[#24D9FF]">
+                    {t.hero.visualKicker}
+                  </p>
+                  <p className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-wide text-white mt-1">
+                    {t.hero.visualTitle}
+                  </p>
+                </div>
+                <span className="text-xs font-mono tabular-nums text-slate-300 shrink-0">
+                  {t.hero.visualCount}
+                </span>
+              </div>
+            </div>
+            </TiltCard3D>
+          </motion.div>
+        </div>
+      </div>
+
+      {/* Bottom Ecosystem Quick-Jump Strip */}
+      <div className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 border-t border-white/10 pt-5">
+          {applications.map((app: MotionApplication, idx: number) => (
+            <button
+              key={app.id}
+              type="button"
+              onClick={() => {
+                triggerHaptic('select');
+                onSelectApp(app.slug);
+              }}
+              className="group text-left p-3 rounded-xl border border-white/8 hover:border-white/20 bg-[#0D0E1B]/70 hover:bg-[#121426] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#24D9FF]"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-[11px] tabular-nums text-slate-500">
+                  0{idx + 1}
+                </span>
+                <span
+                  className="text-[11px] font-medium truncate"
+                  style={{ color: app.accentHex }}
+                >
+                  {t.apps.sportLabels[app.sport]}
+                </span>
+              </div>
+              <p className="font-display text-lg font-bold tracking-wide text-white group-hover:text-[#24D9FF] transition-colors mt-1 truncate">
+                {app.name}
+              </p>
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};

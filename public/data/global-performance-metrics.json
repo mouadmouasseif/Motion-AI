@@ -1,0 +1,200 @@
+{
+  "updatedAt": "2026-11-23T11:20:00Z",
+  "seasonTag": "2026 Q4 BENCHMARK",
+  "summary": {
+    "trackedSessions": 14820,
+    "activeRowers": 640,
+    "activeSailors": 495,
+    "avgRowingPowerW": 318,
+    "avgSailingSpeedKts": 12.6,
+    "avgStabilityPct": 86.4
+  },
+  "combinedTrends": [
+    { "period": "W01", "rowingScore": 81.2, "sailingScore": 79.4, "telemetryConsistency": 80.5 },
+    { "period": "W02", "rowingScore": 83.6, "sailingScore": 81.8, "telemetryConsistency": 82.9 },
+    { "period": "W03", "rowingScore": 85.1, "sailingScore": 84.0, "telemetryConsistency": 84.6 },
+    { "period": "W04", "rowingScore": 87.4, "sailingScore": 85.9, "telemetryConsistency": 86.8 },
+    { "period": "W05", "rowingScore": 89.2, "sailingScore": 88.3, "telemetryConsistency": 88.9 },
+    { "period": "W06", "rowingScore": 91.8, "sailingScore": 90.6, "telemetryConsistency": 91.4 }
+  ],
+  "rowing": {
+    "trends": [
+      { "period": "W01", "topPowerW": 324, "avgPowerW": 278, "cadenceSpm": 30.2, "speedKmh": 18.1 },
+      { "period": "W02", "topPowerW": 331, "avgPowerW": 284, "cadenceSpm": 31.0, "speedKmh": 18.4 },
+      { "period": "W03", "topPowerW": 339, "avgPowerW": 291, "cadenceSpm": 31.6, "speedKmh": 18.7 },
+      { "period": "W04", "topPowerW": 346, "avgPowerW": 298, "cadenceSpm": 32.1, "speedKmh": 19.0 },
+      { "period": "W05", "topPowerW": 354, "avgPowerW": 307, "cadenceSpm": 32.8, "speedKmh": 19.4 },
+      { "period": "W06", "topPowerW": 362, "avgPowerW": 318, "cadenceSpm": 33.4, "speedKmh": 19.8 }
+    ],
+    "leaderboard": [
+      {
+        "rank": 1,
+        "id": "row-01",
+        "athlete": "Y. El Mansouri",
+        "club": "Rabat Rowing Club",
+        "division": "M1x · 2000m",
+        "splitTime": "06:41.82",
+        "cadenceSpm": 34,
+        "powerW": 362,
+        "speedKmh": 19.9,
+        "aiScore": 96.4,
+        "delta": "-2.1s"
+      },
+      {
+        "rank": 2,
+        "id": "row-02",
+        "athlete": "L. Vermeulen",
+        "club": "Antwerp Sculls",
+        "division": "M1x · 2000m",
+        "splitTime": "06:44.15",
+        "cadenceSpm": 33,
+        "powerW": 351,
+        "speedKmh": 19.6,
+        "aiScore": 94.8,
+        "delta": "-1.6s"
+      },
+      {
+        "rank": 3,
+        "id": "row-03",
+        "athlete": "S. Bennani",
+        "club": "Bouregreg Aviron",
+        "division": "LM1x · 2000m",
+        "splitTime": "06:46.90",
+        "cadenceSpm": 35,
+        "powerW": 338,
+        "speedKmh": 19.4,
+        "aiScore": 93.7,
+        "delta": "-1.2s"
+      },
+      {
+        "rank": 4,
+        "id": "row-04",
+        "athlete": "C. Moreau",
+        "club": "Aviron Lyon Caluire",
+        "division": "W1x · 2000m",
+        "splitTime": "07:12.08",
+        "cadenceSpm": 32,
+        "powerW": 298,
+        "speedKmh": 18.6,
+        "aiScore": 92.5,
+        "delta": "-2.4s"
+      },
+      {
+        "rank": 5,
+        "id": "row-05",
+        "athlete": "K. Haddad",
+        "club": "Casa Marina Club",
+        "division": "M1x · 2000m",
+        "splitTime": "06:51.34",
+        "cadenceSpm": 31,
+        "powerW": 326,
+        "speedKmh": 18.9,
+        "aiScore": 90.1,
+        "delta": "-0.9s"
+      },
+      {
+        "rank": 6,
+        "id": "row-06",
+        "athlete": "A. Lindholm",
+        "club": "Nordic Boat Club",
+        "division": "M1x · 2000m",
+        "splitTime": "06:54.02",
+        "cadenceSpm": 31,
+        "powerW": 314,
+        "speedKmh": 18.5,
+        "aiScore": 88.9,
+        "delta": "-0.5s"
+      }
+    ]
+  },
+  "sailing": {
+    "trends": [
+      { "period": "W01", "topSpeedKts": 11.4, "avgSpeedKts": 9.8, "stabilityPct": 81.0, "sailAngleDeg": 34.5 },
+      { "period": "W02", "topSpeedKts": 11.8, "avgSpeedKts": 10.2, "stabilityPct": 83.2, "sailAngleDeg": 33.8 },
+      { "period": "W03", "topSpeedKts": 12.2, "avgSpeedKts": 10.6, "stabilityPct": 84.9, "sailAngleDeg": 33.1 },
+      { "period": "W04", "topSpeedKts": 12.7, "avgSpeedKts": 11.1, "sailAngleDeg": 32.4, "stabilityPct": 86.5 },
+      { "period": "W05", "topSpeedKts": 13.1, "avgSpeedKts": 11.5, "stabilityPct": 88.0, "sailAngleDeg": 31.8 },
+      { "period": "W06", "topSpeedKts": 13.6, "avgSpeedKts": 11.9, "stabilityPct": 89.6, "sailAngleDeg": 31.5 }
+    ],
+    "leaderboard": [
+      {
+        "rank": 1,
+        "id": "sail-01",
+        "athlete": "M. Tazi",
+        "club": "Yacht Club Rabat",
+        "sailNumber": "ILCA 2147",
+        "regattaPoints": 14,
+        "avgSpeedKts": 13.6,
+        "sailAngleDeg": 31.5,
+        "stabilityPct": 91.4,
+        "aiScore": 95.8,
+        "delta": "+2 pos"
+      },
+      {
+        "rank": 2,
+        "id": "sail-02",
+        "athlete": "E. Lefevre",
+        "club": "La Rochelle Voile",
+        "sailNumber": "ILCA 2084",
+        "regattaPoints": 18,
+        "avgSpeedKts": 13.1,
+        "sailAngleDeg": 32.0,
+        "stabilityPct": 89.2,
+        "aiScore": 94.1,
+        "delta": "+1 pos"
+      },
+      {
+        "rank": 3,
+        "id": "sail-03",
+        "athlete": "H. Benali",
+        "club": "M'diq Sailing Squad",
+        "sailNumber": "ILCA 1982",
+        "regattaPoints": 22,
+        "avgSpeedKts": 12.8,
+        "sailAngleDeg": 32.6,
+        "stabilityPct": 88.0,
+        "aiScore": 92.6,
+        "delta": "+3 pos"
+      },
+      {
+        "rank": 4,
+        "id": "sail-04",
+        "athlete": "N. Rossi",
+        "club": "Garda Fleet Team",
+        "sailNumber": "ILCA 2054",
+        "regattaPoints": 27,
+        "avgSpeedKts": 12.4,
+        "sailAngleDeg": 33.2,
+        "stabilityPct": 86.7,
+        "aiScore": 90.8,
+        "delta": "0 pos"
+      },
+      {
+        "rank": 5,
+        "id": "sail-05",
+        "athlete": "I. Chraibi",
+        "club": "Agadir Wind Club",
+        "sailNumber": "ILCA 1895",
+        "regattaPoints": 31,
+        "avgSpeedKts": 12.1,
+        "sailAngleDeg": 33.8,
+        "stabilityPct": 85.1,
+        "aiScore": 89.4,
+        "delta": "+1 pos"
+      },
+      {
+        "rank": 6,
+        "id": "sail-06",
+        "athlete": "T. Navarro",
+        "club": "Valencia Dinghy",
+        "sailNumber": "ILCA 1930",
+        "regattaPoints": 35,
+        "avgSpeedKts": 11.7,
+        "sailAngleDeg": 34.1,
+        "stabilityPct": 83.9,
+        "aiScore": 87.9,
+        "delta": "+1 pos"
+      }
+    ]
+  }
+}

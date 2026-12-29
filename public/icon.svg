@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="MOTION AI">
+  <defs>
+    <linearGradient id="mGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8D3CFF" />
+      <stop offset="100%" stop-color="#24D9FF" />
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#24D9FF" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#070710" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="#070710" />
+  <rect width="512" height="512" rx="96" fill="url(#glow)" />
+  <path
+    d="M112 364V168l144 128 144-128v196"
+    fill="none"
+    stroke="url(#mGrad)"
+    stroke-width="44"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <circle cx="256" cy="296" r="22" fill="#24D9FF" />
+  <circle cx="112" cy="168" r="14" fill="#A96BFF" />
+  <circle cx="400" cy="168" r="14" fill="#24D9FF" />
+</svg>

@@ -1,0 +1,117 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Barlow Condensed", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-void: #070710;
+  --color-surface: #0d0e1b;
+  --color-surface-elevated: #121426;
+  --color-electric: #8d3cff;
+  --color-cyan-pulse: #24d9ff;
+  --color-basket-amber: #ff6b1a;
+}
+
+@layer base {
+  html {
+    background-color: #070710;
+    color: #f8fafc;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #070710;
+    overflow-x: hidden;
+    letter-spacing: 0.01em;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+/* Subtle architectural grid overlay for deep-space sports-tech framing */
+.motion-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Tabular numeral enforcement for technical indices */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Synchronized Performance Sync pulse & laser sweep */
+@keyframes perfSyncUnisonPulse {
+  0%, 100% {
+    border-color: rgba(36, 217, 255, 0.35);
+    box-shadow: 0 0 0 0 rgba(36, 217, 255, 0.08), inset 0 0 14px rgba(36, 217, 255, 0.04);
+  }
+  50% {
+    border-color: rgba(36, 217, 255, 0.9);
+    box-shadow: 0 0 28px -4px rgba(36, 217, 255, 0.42), 0 0 18px -6px rgba(141, 60, 255, 0.38), inset 0 0 22px rgba(36, 217, 255, 0.1);
+  }
+}
+
+@keyframes perfSyncSweepBar {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.75;
+  }
+  80% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateX(220%);
+    opacity: 0;
+  }
+}
+
+.perf-sync-active {
+  position: relative;
+  overflow: hidden;
+  animation: perfSyncUnisonPulse 1.8s ease-in-out infinite;
+}
+
+.perf-sync-active::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 45%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(36, 217, 255, 0.09),
+    rgba(141, 60, 255, 0.08),
+    transparent
+  );
+  animation: perfSyncSweepBar 1.8s ease-in-out infinite;
+  z-index: 15;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .perf-sync-active {
+    animation: none;
+    border-color: rgba(36, 217, 255, 0.75);
+    box-shadow: 0 0 18px -4px rgba(36, 217, 255, 0.32);
+  }
+
+  .perf-sync-active::after {
+    display: none;
+  }
+}
+
