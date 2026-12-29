@@ -93,7 +93,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       id: 'global-metrics',
       kind: 'tech',
       title: t.metrics.eyebrow,
-      subtitle: `${t.metrics.tabs.rowing} · ${t.metrics.tabs.sailing}`,
+      subtitle: `${t.metrics.tabs.rowing} · ${t.metrics.tabs.basketball} · ${t.metrics.tabs.sailing}`,
       accentHex: '#8D3CFF',
       badge: 'Recharts',
       target: 'metrics',
@@ -109,7 +109,17 @@ export const Navbar: React.FC<NavbarProps> = ({
       target: 'comparison',
     };
 
-    return [...appResults, ...techResults, studioItem, metricsItem, comparisonItem];
+    const partnersItem: SearchResultItem = {
+      id: 'partners-section',
+      kind: 'tech',
+      title: language === 'fr' ? 'Fédérations & Clubs' : 'Partners & Test Data',
+      subtitle: 'FRMAVIRON · FRM Voile · FUS · MSR · AS Salé',
+      accentHex: '#FF6B1A',
+      badge: 'Clubs',
+      target: 'partners',
+    };
+
+    return [...appResults, ...techResults, studioItem, metricsItem, comparisonItem, partnersItem];
   }, [language, t]);
 
   const filteredResults = useMemo(() => {

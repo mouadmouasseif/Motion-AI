@@ -192,11 +192,17 @@ export interface SiteTranslations {
     tabs: {
       all: string;
       rowing: string;
+      basketball: string;
       sailing: string;
+    };
+    views: {
+      athletes: string;
+      teams: string;
     };
     kpis: {
       sessions: string;
       avgPower: string;
+      avgShotAccuracy: string;
       avgSailSpeed: string;
       stability: string;
     };
@@ -205,17 +211,25 @@ export interface SiteTranslations {
       allTrendSubtitle: string;
       rowingTrendTitle: string;
       rowingTrendSubtitle: string;
+      basketballTrendTitle: string;
+      basketballTrendSubtitle: string;
       sailingTrendTitle: string;
       sailingTrendSubtitle: string;
       comparisonTitle: string;
+      comparisonTitleTeams: string;
       comparisonSubtitleRowing: string;
+      comparisonSubtitleBasketball: string;
       comparisonSubtitleSailing: string;
       comparisonSubtitleAll: string;
+      comparisonSubtitleTeams: string;
       rowingIndexLabel: string;
+      basketballIndexLabel: string;
       sailingIndexLabel: string;
       consistencyLabel: string;
       topPowerLabel: string;
       avgPowerLabel: string;
+      topAccuracyLabel: string;
+      avgAccuracyLabel: string;
       topSpeedLabel: string;
       avgSpeedLabel: string;
       aiScoreLabel: string;
@@ -223,19 +237,33 @@ export interface SiteTranslations {
     };
     table: {
       titleRowing: string;
+      titleBasketball: string;
       titleSailing: string;
       titleAll: string;
+      titleTeams: string;
       rankCol: string;
       athleteCol: string;
+      teamCol: string;
+      sportCol: string;
       classCol: string;
       primaryColRowing: string;
+      primaryColBasketball: string;
       primaryColSailing: string;
       telemetryColRowing: string;
+      telemetryColBasketball: string;
       telemetryColSailing: string;
       scoreCol: string;
       deltaCol: string;
+      compareCol: string;
       launchRowing: string;
+      launchBasketball: string;
       launchSailing: string;
+      searchPlaceholder: string;
+      allTeams: string;
+      exportCsv: string;
+      resetFilters: string;
+      emptyText: string;
+      compareHint: string;
     };
   };
   why: {
@@ -714,64 +742,92 @@ export const TRANSLATIONS: Record<Language, SiteTranslations> = {
       ],
     },
     metrics: {
-      eyebrow: 'Global Performance Metrics',
-      title: 'Competitive Trends & Ecosystem Leaderboards.',
+      eyebrow: 'Global Performance Leaderboard',
+      title: 'Rowing, Basketball & Sailing Across Teams.',
       subtitle:
-        'Live-fetched benchmark data comparing 2000 m rowing output and ILCA sailing fleet performance across the MOTION AI ecosystem.',
+        'Compare athletes and cross-sport teams across 2000 m rowing power, basketball shooting precision, and ILCA sailing performance in one unified benchmark.',
       simulatedTag: 'Mock Benchmark Feed',
       syncingBadge: 'Synchronizing…',
-      refreshButton: 'Refresh Feed',
+      refreshButton: 'Refresh',
       refreshing: 'Fetching...',
       loadingText: 'Fetching global athlete metrics...',
       errorText: 'Unable to load ecosystem metrics feed.',
       retryButton: 'Retry Fetch',
       tabs: {
-        all: 'Rowing & Sailing',
-        rowing: 'Rowers (RowMotion)',
-        sailing: 'Sailors (SailMotion)',
+        all: 'All Sports',
+        rowing: 'Rowing',
+        basketball: 'Basketball',
+        sailing: 'Sailing',
+      },
+      views: {
+        athletes: 'Athletes',
+        teams: 'Teams',
       },
       kpis: {
         sessions: 'Analyzed Sessions',
-        avgPower: 'Ecosystem Avg Power',
-        avgSailSpeed: 'Fleet Avg Boat Speed',
-        stability: 'ILCA Hull Stability',
+        avgPower: 'Avg Rowing Power',
+        avgShotAccuracy: 'Avg Shot Accuracy',
+        avgSailSpeed: 'Fleet Boat Speed',
+        stability: 'Hull Stability',
       },
       charts: {
-        allTrendTitle: 'Cross-Ecosystem Competitive Index',
-        allTrendSubtitle: '6-week progression across RowMotion & SailMotion benchmarks',
+        allTrendTitle: 'Cross-Sport Competitive Index',
+        allTrendSubtitle: '6-week progression across RowMotion, BasketMotion, and SailMotion',
         rowingTrendTitle: '2000m Output Power Trend (W)',
         rowingTrendSubtitle: 'Top quartile vs ecosystem baseline across 6 training weeks',
+        basketballTrendTitle: 'Shot Accuracy Progression (%)',
+        basketballTrendSubtitle: 'Top shooters vs academy baseline across 6 training weeks',
         sailingTrendTitle: 'ILCA Boat Speed Progression (kts)',
         sailingTrendSubtitle: 'Top fleet velocity vs ecosystem baseline across 6 regatta weeks',
-        comparisonTitle: 'Top Ranked Leaderboard Comparison',
-        comparisonSubtitleRowing: 'Watts (W) & AI Technique Score per ranked sculler',
-        comparisonSubtitleSailing: 'Stability (%) & AI Score per ranked ILCA sailor',
-        comparisonSubtitleAll: 'AI Technique Score across leading rowers & sailors',
+        comparisonTitle: 'Top Ranked Comparison',
+        comparisonTitleTeams: 'Team Score by Discipline',
+        comparisonSubtitleRowing: 'Watts (W) per ranked sculler',
+        comparisonSubtitleBasketball: 'Shot accuracy (%) & AI index per shooter',
+        comparisonSubtitleSailing: 'Stability (%) & AI index per ILCA sailor',
+        comparisonSubtitleAll: 'Normalized AI index across leading athletes',
+        comparisonSubtitleTeams: 'Rowing, Basketball & Sailing average index per team',
         rowingIndexLabel: 'Rowing Index',
+        basketballIndexLabel: 'Basketball Index',
         sailingIndexLabel: 'Sailing Index',
         consistencyLabel: 'Telemetry Sync',
         topPowerLabel: 'Top Fleet (W)',
         avgPowerLabel: 'Ecosystem Avg (W)',
+        topAccuracyLabel: 'Top Shooters (%)',
+        avgAccuracyLabel: 'Academy Avg (%)',
         topSpeedLabel: 'Top Fleet (kts)',
         avgSpeedLabel: 'Ecosystem Avg (kts)',
-        aiScoreLabel: 'AI Score',
+        aiScoreLabel: 'AI Index',
         stabilityLabel: 'Stability %',
       },
       table: {
         titleRowing: 'RowMotion 2000m Leaderboard',
+        titleBasketball: 'BasketMotion Shooting Leaderboard',
         titleSailing: 'SailMotion ILCA Leaderboard',
-        titleAll: 'Combined Top Performers (Rowing & Sailing)',
+        titleAll: 'Unified Athlete Leaderboard',
+        titleTeams: 'Cross-Sport Team Standings',
         rankCol: 'Rank',
-        athleteCol: 'Athlete & Club',
-        classCol: 'Class / Boat',
+        athleteCol: 'Athlete',
+        teamCol: 'Team',
+        sportCol: 'Sport',
+        classCol: 'Class / Role',
         primaryColRowing: '2000m Time',
+        primaryColBasketball: 'Shot %',
         primaryColSailing: 'Regatta Pts',
         telemetryColRowing: 'Cadence · Power · Speed',
+        telemetryColBasketball: 'Angle · Release · Consistency',
         telemetryColSailing: 'Speed · Angle · Stability',
         scoreCol: 'AI Index',
         deltaCol: 'Trend',
-        launchRowing: 'Inspect RowMotion AI',
-        launchSailing: 'Inspect SailMotion AI',
+        compareCol: 'Compare',
+        launchRowing: 'RowMotion AI',
+        launchBasketball: 'BasketMotion AI',
+        launchSailing: 'SailMotion AI',
+        searchPlaceholder: 'Search athlete, team, or club…',
+        allTeams: 'All Teams',
+        exportCsv: 'Export CSV',
+        resetFilters: 'Reset filters',
+        emptyText: 'No athletes match the current search or filter selection.',
+        compareHint: 'Select up to 3 athletes to compare side-by-side.',
       },
     },
     why: {
@@ -1359,10 +1415,10 @@ export const TRANSLATIONS: Record<Language, SiteTranslations> = {
       ],
     },
     metrics: {
-      eyebrow: 'Performances Globales',
-      title: 'Tendances Compétitives & Classements Écosystème.',
+      eyebrow: 'Classement Global Athlètes',
+      title: 'Aviron, Basketball & Voile par Équipe.',
       subtitle:
-        'Données de référence récupérées en asynchrone comparant la puissance sur 2000 m en aviron et les performances de la flotte ILCA à la voile.',
+        'Comparez athlètes et équipes multi-disciplines sur la puissance 2000 m, la précision au tir et les performances de flotte ILCA.',
       simulatedTag: 'Flux de Référence Simulé',
       syncingBadge: 'Synchronisation…',
       refreshButton: 'Actualiser',
@@ -1371,32 +1427,46 @@ export const TRANSLATIONS: Record<Language, SiteTranslations> = {
       errorText: 'Impossible de charger les métriques de l’écosystème.',
       retryButton: 'Réessayer',
       tabs: {
-        all: 'Aviron & Voile',
-        rowing: 'Rameurs (RowMotion)',
-        sailing: 'Navigateurs (SailMotion)',
+        all: 'Tous sports',
+        rowing: 'Aviron',
+        basketball: 'Basketball',
+        sailing: 'Voile',
+      },
+      views: {
+        athletes: 'Athlètes',
+        teams: 'Équipes',
       },
       kpis: {
         sessions: 'Séances Analysées',
         avgPower: 'Puissance Moy. Aviron',
+        avgShotAccuracy: 'Précision Moy. Tir',
         avgSailSpeed: 'Vitesse Moy. Flotte',
-        stability: 'Stabilité Coque ILCA',
+        stability: 'Stabilité Coque',
       },
       charts: {
-        allTrendTitle: 'Indice Compétitif Multi-Disciplines',
-        allTrendSubtitle: 'Progression sur 6 semaines entre RowMotion & SailMotion',
-        rowingTrendTitle: 'Évolution de la Puissance 2000 m (W)',
+        allTrendTitle: 'Indice Compétitif Multi-Sports',
+        allTrendSubtitle: 'Progression sur 6 semaines entre RowMotion, BasketMotion & SailMotion',
+        rowingTrendTitle: 'Évolution Puissance 2000 m (W)',
         rowingTrendSubtitle: 'Top flotte vs moyenne écosystème sur 6 semaines',
+        basketballTrendTitle: 'Progression Précision au Tir (%)',
+        basketballTrendSubtitle: 'Meilleurs tireurs vs moyenne académie sur 6 semaines',
         sailingTrendTitle: 'Progression Vitesse ILCA (nds)',
         sailingTrendSubtitle: 'Vitesse de pointe flotte vs moyenne sur 6 semaines',
-        comparisonTitle: 'Comparatif des Athlètes Classés',
-        comparisonSubtitleRowing: 'Watts (W) & Indice Technique IA par rameur',
-        comparisonSubtitleSailing: 'Stabilité (%) & Indice IA par navigateur ILCA',
-        comparisonSubtitleAll: 'Indice Technique IA des leaders aviron & voile',
+        comparisonTitle: 'Comparatif des Athlètes',
+        comparisonTitleTeams: 'Score par Équipe & Discipline',
+        comparisonSubtitleRowing: 'Watts (W) par rameur classé',
+        comparisonSubtitleBasketball: 'Précision (%) & indice IA par tireur',
+        comparisonSubtitleSailing: 'Stabilité (%) & indice IA par navigateur',
+        comparisonSubtitleAll: 'Indice IA normalisé des meilleurs athlètes',
+        comparisonSubtitleTeams: 'Moyenne aviron, basketball & voile par équipe',
         rowingIndexLabel: 'Indice Aviron',
+        basketballIndexLabel: 'Indice Basket',
         sailingIndexLabel: 'Indice Voile',
         consistencyLabel: 'Synchro Télémétrie',
         topPowerLabel: 'Top Flotte (W)',
         avgPowerLabel: 'Moyenne (W)',
+        topAccuracyLabel: 'Top Tireurs (%)',
+        avgAccuracyLabel: 'Moyenne (%)',
         topSpeedLabel: 'Top Flotte (nds)',
         avgSpeedLabel: 'Moyenne (nds)',
         aiScoreLabel: 'Indice IA',
@@ -1404,19 +1474,33 @@ export const TRANSLATIONS: Record<Language, SiteTranslations> = {
       },
       table: {
         titleRowing: 'Classement RowMotion 2000 m',
+        titleBasketball: 'Classement BasketMotion Tir',
         titleSailing: 'Classement SailMotion ILCA',
-        titleAll: 'Leaders Combinés (Aviron & Voile)',
+        titleAll: 'Classement Unifié Athlètes',
+        titleTeams: 'Classement Équipes Multi-Sports',
         rankCol: 'Rang',
-        athleteCol: 'Athlète & Club',
-        classCol: 'Catégorie / Voile',
+        athleteCol: 'Athlète',
+        teamCol: 'Équipe',
+        sportCol: 'Discipline',
+        classCol: 'Catégorie / Poste',
         primaryColRowing: 'Temps 2000 m',
+        primaryColBasketball: 'Tir %',
         primaryColSailing: 'Pts Régate',
         telemetryColRowing: 'Cadence · Puissance · Vitesse',
+        telemetryColBasketball: 'Angle · Libération · Régularité',
         telemetryColSailing: 'Vitesse · Angle · Stabilité',
         scoreCol: 'Indice IA',
         deltaCol: 'Évolution',
-        launchRowing: 'Explorer RowMotion AI',
-        launchSailing: 'Explorer SailMotion AI',
+        compareCol: 'Comparer',
+        launchRowing: 'RowMotion AI',
+        launchBasketball: 'BasketMotion AI',
+        launchSailing: 'SailMotion AI',
+        searchPlaceholder: 'Rechercher athlète, équipe ou club…',
+        allTeams: 'Toutes équipes',
+        exportCsv: 'Exporter CSV',
+        resetFilters: 'Réinitialiser',
+        emptyText: 'Aucun athlète ne correspond aux filtres actifs.',
+        compareHint: 'Sélectionnez jusqu’à 3 athlètes à comparer côte à côte.',
       },
     },
     why: {

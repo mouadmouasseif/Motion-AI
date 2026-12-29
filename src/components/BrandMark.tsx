@@ -32,7 +32,7 @@ export const BrandMark: React.FC<BrandMarkProps> = ({
   }
 
   const dims =
-    size === 'sm' ? 'h-6 w-7' : size === 'lg' ? 'h-10 w-12' : 'h-7 w-9';
+    size === 'sm' ? 'h-8 w-auto' : size === 'lg' ? 'h-14 w-auto' : 'h-10 w-auto';
 
   if (imgError) {
     return (
@@ -52,7 +52,7 @@ export const BrandMark: React.FC<BrandMarkProps> = ({
 
   return (
     <img
-      src="/assets/aistudio/made-for-web_a67b8cb4.png"
+      src="/motion-ai-mark.png"
       alt="MOTION AI mark"
       referrerPolicy="no-referrer"
       onError={() => setImgError(true)}

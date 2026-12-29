@@ -37,7 +37,7 @@ interface FormErrors {
   message?: string;
 }
 
-const CONTACT_EMAIL = 'mouad.mouasseif@um5r.ac.ma';
+const CONTACT_EMAIL = 'mouadmoussief@gmail.com';
 
 const SOCIAL_LINKS = [
   {

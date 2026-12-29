@@ -13,11 +13,14 @@ export default defineConfig(() => {
       VitePWA({
         registerType: 'autoUpdate',
         includeAssets: [
-          'icon.svg',
+          'favicon.ico',
+          'favicon-32x32.png',
+          'favicon-48x48.png',
           'apple-touch-icon.png',
           'pwa-192x192.png',
           'pwa-512x512.png',
           'pwa-maskable-512x512.png',
+          'motion-ai-mark.png',
         ],
         manifest: {
           id: '/',
@@ -57,9 +60,10 @@ export default defineConfig(() => {
           runtimeCaching: [
             {
               urlPattern: /\/data\/.*\.json$/i,
-              handler: 'StaleWhileRevalidate',
+              handler: 'NetworkFirst',
               options: {
                 cacheName: 'motion-ai-data-cache',
+                networkTimeoutSeconds: 4,
                 expiration: {
                   maxEntries: 20,
                   maxAgeSeconds: 60 * 60 * 24 * 7,

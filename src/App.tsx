@@ -23,6 +23,7 @@ import { MotionTrailingCursor } from './components/MotionTrailingCursor';
 import { PerfProfiler } from './components/PerfProfiler';
 import { DevConsoleOverlay } from './components/DevConsoleOverlay';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { PartnersSection } from './components/PartnersSection';
 import { logAnalyticsEvent } from './lib/firebase';
 
 function MotionAiShell() {
@@ -166,6 +167,7 @@ function MotionAiShell() {
           <PerfProfiler id="GlobalPerformanceMetricsSection">
             <GlobalPerformanceMetricsSection onSelectApp={handleSelectApp} />
           </PerfProfiler>
+          <PartnersSection />
           <WhyMotionSection />
           <FounderSection />
           <PerfProfiler id="FAQSection">

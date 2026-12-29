@@ -71,6 +71,7 @@ export const Footer: React.FC<FooterProps> = ({
                 { label: t.nav.applications, id: 'applications' },
                 { label: language === 'fr' ? 'Comparatif' : 'Compare Apps', id: 'comparison' },
                 { label: t.nav.technology, id: 'technology' },
+                { label: language === 'fr' ? 'Partenaires' : 'Partners', id: 'partners' },
                 { label: t.footer.aboutFounderLink, id: 'founder' },
                 { label: 'FAQ', id: 'faq' },
                 { label: t.nav.contact, id: 'contact' },
