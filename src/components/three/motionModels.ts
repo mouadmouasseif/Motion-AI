@@ -163,152 +163,496 @@ function createBasePlinth(accentColor: number): THREE.Group {
 }
 
 /**
- * 1. MOTION AI CORE — Extruded geometric M monolith, dual gyroscopic rings,
- * helical instanced biomechanics nodes, and skeleton vector lattice.
+ * 1. MOTION AI CORE — Sculptural 3D recreation of the official MOTION AI logo
+ * (angular royal-purple & brushed-silver M blades, kinetic speed streaks, and
+ * biomechanical runner node silhouette) surrounded by 5 orbiting domain
+ * sculptures: Basketball, ILCA Sailing, Rowing/Aviron, Data, and Analysis.
  */
 export function buildMotionCoreScene(): SceneAssembly {
   const group = new THREE.Group();
   group.name = 'motion-core';
   group.add(createBasePlinth(0x8d3cff));
 
-  const mShape = new THREE.Shape();
-  mShape.moveTo(-1.15, -0.75);
-  mShape.lineTo(-0.85, 0.95);
-  mShape.lineTo(-0.42, 0.95);
-  mShape.lineTo(0, 0.18);
-  mShape.lineTo(0.42, 0.95);
-  mShape.lineTo(0.85, 0.95);
-  mShape.lineTo(1.15, -0.75);
-  mShape.lineTo(0.75, -0.75);
-  mShape.lineTo(0.56, 0.38);
-  mShape.lineTo(0.14, -0.35);
-  mShape.lineTo(-0.14, -0.35);
-  mShape.lineTo(-0.56, 0.38);
-  mShape.lineTo(-0.75, -0.75);
-  mShape.closePath();
-
-  const mGeo = new THREE.ExtrudeGeometry(mShape, {
-    depth: 0.24,
-    bevelEnabled: true,
-    bevelThickness: 0.045,
-    bevelSize: 0.035,
-    bevelSegments: 3,
+  // Shared PBR Materials (varied roughness/metalness across adjacent layers)
+  const purpleBladeMat = new THREE.MeshStandardMaterial({
+    color: 0x6d28d9,
+    emissive: 0x7c3aed,
+    emissiveIntensity: 0.48,
+    roughness: 0.24,
+    metalness: 0.68,
   });
-  mGeo.center();
-
-  const monolithGroup = new THREE.Group();
-  monolithGroup.position.set(0, 1.48, 0);
-
-  const obsidianMat = new THREE.MeshStandardMaterial({
-    color: 0x16192c,
-    roughness: 0.28,
-    metalness: 0.85,
+  const silverBladeMat = new THREE.MeshStandardMaterial({
+    color: 0xe8edf5,
+    emissive: 0x94a3b8,
+    emissiveIntensity: 0.14,
+    roughness: 0.18,
+    metalness: 0.88,
   });
-  const mMesh = new THREE.Mesh(mGeo, obsidianMat);
-  mMesh.castShadow = true;
-  mMesh.receiveShadow = true;
-  monolithGroup.add(mMesh);
-
-  const corePrism = new THREE.Mesh(
-    new THREE.OctahedronGeometry(0.24, 0),
-    new THREE.MeshStandardMaterial({
-      color: 0x24d9ff,
-      emissive: 0x24d9ff,
-      emissiveIntensity: 1.15,
-      roughness: 0.15,
-      metalness: 0.2,
-    })
-  );
-  corePrism.position.set(0, 0.56, 0);
-  monolithGroup.add(corePrism);
-
-  const barMat = new THREE.MeshStandardMaterial({
+  const darkCarbonMat = new THREE.MeshStandardMaterial({
+    color: 0x181c30,
+    roughness: 0.36,
+    metalness: 0.78,
+  });
+  const cyanGlowMat = new THREE.MeshStandardMaterial({
+    color: 0x24d9ff,
+    emissive: 0x24d9ff,
+    emissiveIntensity: 0.75,
+    roughness: 0.18,
+    metalness: 0.35,
+  });
+  const purpleGlowMat = new THREE.MeshStandardMaterial({
     color: 0x8d3cff,
     emissive: 0x8d3cff,
     emissiveIntensity: 0.65,
     roughness: 0.22,
-    metalness: 0.75,
-  });
-  const leftBar = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.55, 0.08), barMat);
-  leftBar.position.set(-1.32, 0, 0);
-  const rightBar = leftBar.clone();
-  rightBar.position.set(1.32, 0, 0);
-  monolithGroup.add(leftBar, rightBar);
-  group.add(monolithGroup);
-
-  const ringMatCyan = new THREE.MeshStandardMaterial({
-    color: 0x24d9ff,
-    emissive: 0x24d9ff,
-    emissiveIntensity: 0.5,
-    roughness: 0.25,
-    metalness: 0.85,
-  });
-  const ringMatPurple = new THREE.MeshStandardMaterial({
-    color: 0x8d3cff,
-    emissive: 0x8d3cff,
-    emissiveIntensity: 0.55,
-    roughness: 0.3,
-    metalness: 0.8,
+    metalness: 0.45,
   });
 
-  const orbitRing1 = new THREE.Mesh(
-    new THREE.TorusGeometry(1.78, 0.025, 14, 96),
-    ringMatCyan
+  const makeBlade = (
+    points: [number, number][],
+    depth: number,
+    mat: THREE.Material,
+    zOffset = 0
+  ): THREE.Mesh => {
+    const shape = new THREE.Shape();
+    shape.moveTo(points[0][0], points[0][1]);
+    for (let i = 1; i < points.length; i++) {
+      shape.lineTo(points[i][0], points[i][1]);
+    }
+    shape.closePath();
+    const geo = new THREE.ExtrudeGeometry(shape, {
+      depth,
+      bevelEnabled: true,
+      bevelThickness: 0.022,
+      bevelSize: 0.016,
+      bevelSegments: 2,
+    });
+    geo.translate(0, 0, -depth / 2 + zOffset);
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    return mesh;
+  };
+
+  // --- Central Sculptural MOTION AI Official Logo Assembly ---
+  const logoCore = new THREE.Group();
+  logoCore.position.set(0, 1.48, 0);
+
+  // Left tall purple angular blade (signature sharp M left arch)
+  const leftPurpleBlade = makeBlade(
+    [
+      [-0.86, -0.78],
+      [-0.98, 0.88],
+      [-0.9, 0.94],
+      [-0.08, 0.05],
+      [-0.18, -0.06],
+      [-0.82, 0.66],
+      [-0.78, -0.78],
+    ],
+    0.16,
+    purpleBladeMat,
+    0.02
   );
-  orbitRing1.position.set(0, 1.48, 0);
-  orbitRing1.rotation.set(Math.PI / 3.4, 0.2, 0.15);
-  group.add(orbitRing1);
+  logoCore.add(leftPurpleBlade);
 
-  const orbitRing2 = new THREE.Mesh(
-    new THREE.TorusGeometry(2.05, 0.02, 14, 96),
-    ringMatPurple
+  // Inner tapered silver slash rising inside left arch
+  const innerSilverSlash = makeBlade(
+    [
+      [-0.56, -0.64],
+      [-0.72, 0.44],
+      [-0.64, 0.46],
+      [-0.46, -0.6],
+    ],
+    0.11,
+    silverBladeMat,
+    -0.06
   );
-  orbitRing2.position.set(0, 1.48, 0);
-  orbitRing2.rotation.set(-Math.PI / 3.8, -0.3, 0.45);
-  group.add(orbitRing2);
+  logoCore.add(innerSilverSlash);
 
-  const nodeCount = 48;
-  const nodeGeo = new THREE.SphereGeometry(0.042, 12, 12);
-  const nodeMat = new THREE.MeshStandardMaterial({
-    color: 0xffffff,
-    emissive: 0x24d9ff,
-    emissiveIntensity: 0.85,
-    roughness: 0.2,
-    metalness: 0.5,
+  // Upper diagonal silver wing sweeping down-right from center peak
+  const upperSilverWing = makeBlade(
+    [
+      [-0.56, 1.06],
+      [-0.44, 1.12],
+      [0.32, 0.22],
+      [0.18, 0.14],
+    ],
+    0.14,
+    silverBladeMat,
+    -0.04
+  );
+  logoCore.add(upperSilverWing);
+
+  // Upper-right purple chevron crest (matching the logo's bold angled apex)
+  const rightPurpleCrest = makeBlade(
+    [
+      [0.1, 0.72],
+      [0.64, 1.08],
+      [0.72, 1.02],
+      [0.44, 0.28],
+      [0.28, 0.34],
+      [0.48, 0.82],
+      [0.16, 0.62],
+    ],
+    0.15,
+    purpleBladeMat,
+    0.04
+  );
+  logoCore.add(rightPurpleCrest);
+
+  // Far-right tall razor silver blade
+  const rightSilverBlade = makeBlade(
+    [
+      [0.58, -0.62],
+      [0.84, 0.92],
+      [0.98, 0.98],
+      [0.74, -0.64],
+    ],
+    0.14,
+    silverBladeMat,
+    0.0
+  );
+  logoCore.add(rightSilverBlade);
+
+  // Back holographic energy edge halo behind logo
+  const haloRing = new THREE.Mesh(
+    new THREE.TorusGeometry(1.18, 0.016, 10, 72),
+    new THREE.MeshBasicMaterial({
+      color: 0x8d3cff,
+      transparent: true,
+      opacity: 0.26,
+    })
+  );
+  haloRing.position.set(0, 0.12, -0.18);
+  logoCore.add(haloRing);
+
+  // Kinetic speed streaks streaming horizontally from the left (echoing the logo)
+  const streakGroup = new THREE.Group();
+  const streakSpecs = [
+    { x: -1.35, y: 0.36, w: 0.72, mat: purpleGlowMat },
+    { x: -1.28, y: 0.16, w: 0.54, mat: silverBladeMat },
+    { x: -1.44, y: -0.02, w: 0.86, mat: cyanGlowMat },
+    { x: -1.22, y: -0.22, w: 0.62, mat: purpleGlowMat },
+    { x: -1.38, y: -0.44, w: 0.76, mat: silverBladeMat },
+  ];
+  const streakGeo = new THREE.BoxGeometry(1, 0.026, 0.03);
+  streakSpecs.forEach((s, idx) => {
+    const bar = new THREE.Mesh(streakGeo, s.mat);
+    bar.scale.x = s.w;
+    bar.position.set(s.x, s.y, (idx % 2 === 0 ? 1 : -1) * 0.06);
+    bar.userData.baseX = s.x;
+    streakGroup.add(bar);
   });
-  const nodesMesh = new THREE.InstancedMesh(nodeGeo, nodeMat, nodeCount);
-  const dummy = new THREE.Object3D();
-  const color = new THREE.Color();
+  logoCore.add(streakGroup);
 
-  for (let i = 0; i < nodeCount; i++) {
-    const t = i / nodeCount;
-    const angle = t * Math.PI * 4;
-    const radius = 1.45 + Math.sin(t * Math.PI * 2) * 0.55;
-    dummy.position.set(
-      Math.cos(angle) * radius,
-      0.45 + t * 2.15,
-      Math.sin(angle) * radius
-    );
-    dummy.scale.setScalar(0.75 + (i % 3) * 0.25);
-    dummy.updateMatrix();
-    nodesMesh.setMatrixAt(i, dummy.matrix);
-    color.setHex(i % 2 === 0 ? 0x24d9ff : 0x8d3cff);
-    nodesMesh.setColorAt(i, color);
+  // Subtle stylized faceted biomechanical runner bursting forward on the right side
+  const runnerGroup = new THREE.Group();
+  runnerGroup.position.set(0.28, -0.14, 0.24);
+  const runnerPts = [
+    new THREE.Vector3(0.26, 0.58, 0.02), // 0: head
+    new THREE.Vector3(0.18, 0.38, 0.0), // 1: neck/chest
+    new THREE.Vector3(0.02, 0.36, -0.05), // 2: rear shoulder
+    new THREE.Vector3(0.32, 0.34, 0.06), // 3: front shoulder
+    new THREE.Vector3(-0.08, 0.1, -0.02), // 4: hip
+    new THREE.Vector3(-0.22, 0.24, -0.08), // 5: rear elbow
+    new THREE.Vector3(-0.34, 0.14, -0.1), // 6: rear hand
+    new THREE.Vector3(0.46, 0.24, 0.08), // 7: front elbow
+    new THREE.Vector3(0.56, 0.44, 0.1), // 8: front hand
+    new THREE.Vector3(0.24, -0.1, 0.06), // 9: front knee
+    new THREE.Vector3(0.08, -0.44, 0.08), // 10: front foot
+    new THREE.Vector3(-0.36, -0.14, -0.04), // 11: rear knee
+    new THREE.Vector3(-0.56, -0.48, -0.06), // 12: rear foot
+  ];
+  const runnerSkeleton = createSkeletonJointsAndVectors(
+    runnerPts,
+    [
+      [0, 1],
+      [1, 2],
+      [1, 3],
+      [1, 4],
+      [2, 5],
+      [5, 6],
+      [3, 7],
+      [7, 8],
+      [4, 9],
+      [9, 10],
+      [4, 11],
+      [11, 12],
+      [2, 4],
+      [3, 4],
+    ],
+    0x24d9ff,
+    0xffffff
+  );
+  runnerGroup.add(runnerSkeleton);
+  // Faceted low-poly chest core prism on the runner figure
+  const chestFacet = new THREE.Mesh(
+    new THREE.OctahedronGeometry(0.11, 0),
+    new THREE.MeshStandardMaterial({
+      color: 0x8d3cff,
+      emissive: 0x6d28d9,
+      emissiveIntensity: 0.45,
+      roughness: 0.28,
+      metalness: 0.72,
+      flatShading: true,
+    })
+  );
+  chestFacet.scale.set(1.0, 1.45, 0.75);
+  chestFacet.position.set(0.08, 0.26, 0.0);
+  chestFacet.rotation.z = -0.35;
+  runnerGroup.add(chestFacet);
+  logoCore.add(runnerGroup);
+
+  group.add(logoCore);
+
+  // --- Orbital Ring Track ---
+  const orbitRadius = 2.68;
+  const orbitSystem = new THREE.Group();
+  orbitSystem.position.set(0, 1.38, 0);
+  orbitSystem.rotation.x = 0.2;
+  orbitSystem.rotation.z = -0.08;
+
+  const trackTorus = new THREE.Mesh(
+    new THREE.TorusGeometry(orbitRadius, 0.015, 12, 120),
+    new THREE.MeshBasicMaterial({
+      color: 0x24d9ff,
+      transparent: true,
+      opacity: 0.3,
+    })
+  );
+  trackTorus.rotation.x = Math.PI / 2;
+  orbitSystem.add(trackTorus);
+
+  const outerTrack = new THREE.Mesh(
+    new THREE.TorusGeometry(orbitRadius + 0.22, 0.008, 8, 120),
+    new THREE.MeshBasicMaterial({
+      color: 0x8d3cff,
+      transparent: true,
+      opacity: 0.22,
+    })
+  );
+  outerTrack.rotation.x = Math.PI / 2;
+  orbitSystem.add(outerTrack);
+
+  // --- 5 Orbiting Domain Sculptures ---
+  const orbitItems: THREE.Group[] = [];
+  const orbitAngles = [0, 1, 2, 3, 4].map((i) => (i / 5) * Math.PI * 2);
+
+  // 1) BASKETBALL — Textured orange sphere + dark seam rings + mini shot arc
+  const basketOrb = new THREE.Group();
+  const ballMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(0.24, 24, 24),
+    new THREE.MeshStandardMaterial({
+      map: createBasketballTexture(),
+      roughness: 0.56,
+      metalness: 0.08,
+    })
+  );
+  ballMesh.castShadow = true;
+  basketOrb.add(ballMesh);
+  const basketTrailCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-0.36, -0.18, 0.05),
+    new THREE.Vector3(-0.14, 0.28, 0),
+    new THREE.Vector3(0.28, 0.14, -0.05),
+  ]);
+  basketOrb.add(
+    new THREE.Mesh(
+      new THREE.TubeGeometry(basketTrailCurve, 24, 0.014, 8, false),
+      new THREE.MeshBasicMaterial({
+        color: 0xff6b1a,
+        transparent: true,
+        opacity: 0.85,
+      })
+    )
+  );
+  const rimHalo = new THREE.Mesh(
+    new THREE.TorusGeometry(0.32, 0.012, 8, 36),
+    new THREE.MeshBasicMaterial({ color: 0xff6b1a, transparent: true, opacity: 0.45 })
+  );
+  rimHalo.rotation.set(Math.PI / 2.2, 0.3, 0);
+  basketOrb.add(rimHalo);
+  orbitItems.push(basketOrb);
+
+  // 2) ILCA SAILING — Mini dinghy hull + tall mast + triangular white/cyan sail + wake
+  const ilcaOrb = new THREE.Group();
+  const ilcaHullShape = new THREE.Shape();
+  ilcaHullShape.moveTo(0, 0.36);
+  ilcaHullShape.quadraticCurveTo(0.14, 0.12, 0.13, -0.26);
+  ilcaHullShape.lineTo(-0.13, -0.26);
+  ilcaHullShape.quadraticCurveTo(-0.14, 0.12, 0, 0.36);
+  const ilcaHullGeo = new THREE.ExtrudeGeometry(ilcaHullShape, {
+    depth: 0.07,
+    bevelEnabled: true,
+    bevelSize: 0.012,
+    bevelThickness: 0.012,
+    bevelSegments: 2,
+  });
+  ilcaHullGeo.rotateX(Math.PI / 2);
+  const ilcaHull = new THREE.Mesh(ilcaHullGeo, silverBladeMat);
+  ilcaHull.position.y = -0.14;
+  ilcaOrb.add(ilcaHull);
+  const ilcaMast = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.011, 0.014, 0.72, 10),
+    darkCarbonMat
+  );
+  ilcaMast.position.set(0, 0.22, 0.08);
+  ilcaOrb.add(ilcaMast);
+  const sailShape = new THREE.Shape();
+  sailShape.moveTo(0, 0);
+  sailShape.lineTo(0.36, 0);
+  sailShape.quadraticCurveTo(0.24, 0.34, 0.03, 0.58);
+  sailShape.lineTo(0, 0.58);
+  sailShape.closePath();
+  const sailGeo = new THREE.ExtrudeGeometry(sailShape, {
+    depth: 0.01,
+    bevelEnabled: false,
+  });
+  sailGeo.rotateY(Math.PI / 2 - 0.18);
+  const ilcaSail = new THREE.Mesh(
+    sailGeo,
+    new THREE.MeshStandardMaterial({
+      color: 0xf8fafc,
+      emissive: 0x24d9ff,
+      emissiveIntensity: 0.22,
+      roughness: 0.34,
+      side: THREE.DoubleSide,
+    })
+  );
+  ilcaSail.position.set(0, -0.06, 0.07);
+  ilcaOrb.add(ilcaSail);
+  const ilcaWake = new THREE.Mesh(
+    new THREE.TorusGeometry(0.32, 0.01, 8, 28, Math.PI * 1.15),
+    cyanGlowMat
+  );
+  ilcaWake.rotation.x = Math.PI / 2;
+  ilcaWake.rotation.z = -0.5;
+  ilcaWake.position.y = -0.2;
+  ilcaOrb.add(ilcaWake);
+  ilcaOrb.rotation.z = -0.12;
+  orbitItems.push(ilcaOrb);
+
+  // 3) ROWING / AVIRON — Tapered scull shell + rigger + twin animated cyan/purple oars
+  const rowOrb = new THREE.Group();
+  const scullPts: THREE.Vector2[] = [];
+  for (let i = 0; i <= 12; i++) {
+    const u = i / 12;
+    const beam = Math.max(0.004, Math.sin(u * Math.PI) ** 0.85 * 0.065);
+    scullPts.push(new THREE.Vector2(beam, (u - 0.5) * 0.92));
   }
-  nodesMesh.instanceMatrix.needsUpdate = true;
-  if (nodesMesh.instanceColor) nodesMesh.instanceColor.needsUpdate = true;
-  nodesMesh.computeBoundingSphere();
-  group.add(nodesMesh);
+  const scullGeo = new THREE.LatheGeometry(scullPts, 14);
+  scullGeo.rotateX(Math.PI / 2);
+  scullGeo.scale(1, 0.65, 1);
+  rowOrb.add(new THREE.Mesh(scullGeo, silverBladeMat));
+  const miniRigger = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.009, 0.009, 0.38, 8),
+    darkCarbonMat
+  );
+  miniRigger.rotation.z = Math.PI / 2;
+  miniRigger.position.set(0, 0.04, 0.02);
+  rowOrb.add(miniRigger);
 
-  // Skeleton Keypoints Overlay for MOTION AI Core (Biomechanical Prism Mesh)
+  const makeMiniOar = (side: -1 | 1): THREE.Group => {
+    const pivot = new THREE.Group();
+    pivot.position.set(side * 0.19, 0.04, 0.02);
+    const shaft = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.007, 0.006, 0.48, 8),
+      darkCarbonMat
+    );
+    shaft.rotation.z = Math.PI / 2;
+    shaft.position.set(side * 0.14, 0, 0);
+    pivot.add(shaft);
+    const blade = new THREE.Mesh(
+      new THREE.BoxGeometry(0.14, 0.012, 0.05),
+      side === 1 ? cyanGlowMat : purpleGlowMat
+    );
+    blade.position.set(side * 0.36, 0, 0);
+    pivot.add(blade);
+    return pivot;
+  };
+  const miniPortOar = makeMiniOar(-1);
+  const miniStarboardOar = makeMiniOar(1);
+  rowOrb.add(miniPortOar, miniStarboardOar);
+  rowOrb.rotation.y = 0.5;
+  orbitItems.push(rowOrb);
+
+  // 4) DATA — Pulsing translucent telemetry bar-chart columns on dark disc base
+  const dataOrb = new THREE.Group();
+  const dataBase = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.32, 0.34, 0.045, 28),
+    darkCarbonMat
+  );
+  dataBase.position.y = -0.22;
+  dataOrb.add(dataBase);
+  const barMeshes: THREE.Mesh[] = [];
+  const barHeights = [0.18, 0.34, 0.28, 0.48, 0.38];
+  barHeights.forEach((h, idx) => {
+    const xPos = (idx - 2) * 0.105;
+    const mat = idx % 2 === 0 ? cyanGlowMat : purpleGlowMat;
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.068, 1, 0.085), mat);
+    bar.scale.y = h;
+    bar.position.set(xPos, -0.19 + h / 2, 0);
+    bar.userData.baseH = h;
+    bar.userData.phase = idx * 0.9;
+    dataOrb.add(bar);
+    barMeshes.push(bar);
+  });
+  const dataFrame = new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.BoxGeometry(0.62, 0.56, 0.24)),
+    new THREE.LineBasicMaterial({ color: 0x24d9ff, transparent: true, opacity: 0.35 })
+  );
+  dataFrame.position.y = 0.06;
+  dataOrb.add(dataFrame);
+  orbitItems.push(dataOrb);
+
+  // 5) ANALYSIS — Glowing dual-axis biomechanical tracking reticle + joint constellation
+  const analysisOrb = new THREE.Group();
+  const reticleOuter = new THREE.Mesh(
+    new THREE.TorusGeometry(0.3, 0.015, 10, 48),
+    cyanGlowMat
+  );
+  const reticleInner = new THREE.Mesh(
+    new THREE.TorusGeometry(0.21, 0.012, 10, 42),
+    purpleGlowMat
+  );
+  reticleInner.rotation.y = Math.PI / 2;
+  analysisOrb.add(reticleOuter, reticleInner);
+  const miniSkel = createSkeletonJointsAndVectors(
+    [
+      new THREE.Vector3(0, 0.14, 0),
+      new THREE.Vector3(-0.1, 0.02, 0.04),
+      new THREE.Vector3(0.1, 0.02, -0.04),
+      new THREE.Vector3(0, -0.14, 0),
+    ],
+    [
+      [0, 1],
+      [0, 2],
+      [1, 3],
+      [2, 3],
+      [1, 2],
+    ],
+    0xffffff,
+    0x24d9ff
+  );
+  analysisOrb.add(miniSkel);
+  orbitItems.push(analysisOrb);
+
+  // Position all 5 sculptures evenly around the orbital ring
+  orbitItems.forEach((item, idx) => {
+    const a = orbitAngles[idx];
+    item.position.set(Math.cos(a) * orbitRadius, 0, Math.sin(a) * orbitRadius);
+    orbitSystem.add(item);
+  });
+  group.add(orbitSystem);
+
+  // Skeleton Keypoints Overlay for the full MOTION AI Core & Orbital Web
   const skelPoints = [
-    new THREE.Vector3(0, 2.52, 0),
-    new THREE.Vector3(-0.95, 2.28, 0.16),
-    new THREE.Vector3(0.95, 2.28, 0.16),
-    new THREE.Vector3(-1.12, 0.78, 0),
-    new THREE.Vector3(1.12, 0.78, 0),
-    new THREE.Vector3(0, 1.52, 0.24),
-    new THREE.Vector3(0, 1.52, -0.24),
+    new THREE.Vector3(0, 2.55, 0),
+    new THREE.Vector3(-0.92, 2.38, 0.06),
+    new THREE.Vector3(0.92, 2.38, 0.06),
+    new THREE.Vector3(-0.84, 0.72, 0),
+    new THREE.Vector3(0.84, 0.72, 0),
+    new THREE.Vector3(0, 1.54, 0.24),
+    new THREE.Vector3(0, 1.54, -0.24),
   ];
   const skeletonGroup = createSkeletonJointsAndVectors(
     skelPoints,
@@ -326,7 +670,7 @@ export function buildMotionCoreScene(): SceneAssembly {
       [6, 4],
     ],
     0x24d9ff,
-    0x24d9ff
+    0x8d3cff
   );
   skeletonGroup.visible = false;
   group.add(skeletonGroup);
@@ -338,15 +682,41 @@ export function buildMotionCoreScene(): SceneAssembly {
     group,
     setFinishMode,
     update: (elapsed) => {
-      monolithGroup.position.y = 1.48 + Math.sin(elapsed * 1.4) * 0.08;
-      monolithGroup.rotation.y = Math.sin(elapsed * 0.65) * 0.24;
-      corePrism.rotation.y = elapsed * 1.6;
-      corePrism.rotation.x = elapsed * 0.9;
-      orbitRing1.rotation.z = elapsed * 0.35;
-      orbitRing2.rotation.z = -elapsed * 0.28;
-      nodesMesh.rotation.y = elapsed * 0.22;
-      skeletonGroup.rotation.y = monolithGroup.rotation.y;
-      skeletonGroup.position.y = Math.sin(elapsed * 1.4) * 0.08;
+      // Gentle levitation & poise of the central MOTION AI logo core
+      logoCore.position.y = 1.48 + Math.sin(elapsed * 1.35) * 0.07;
+      logoCore.rotation.y = Math.sin(elapsed * 0.55) * 0.18;
+      haloRing.rotation.z = elapsed * 0.4;
+      skeletonGroup.rotation.y = logoCore.rotation.y;
+      skeletonGroup.position.y = Math.sin(elapsed * 1.35) * 0.07;
+
+      // Subtle kinetic pulse on the left speed streaks
+      streakGroup.children.forEach((child, idx) => {
+        const baseX = child.userData.baseX as number;
+        child.position.x = baseX + Math.sin(elapsed * 2.8 + idx * 0.7) * 0.045;
+      });
+
+      // Revolve the 5 domain sculptures smoothly around the core
+      orbitSystem.rotation.y = elapsed * 0.28;
+      orbitItems.forEach((item, idx) => {
+        item.position.y = Math.sin(elapsed * 1.8 + idx * 1.25) * 0.11;
+      });
+
+      // Individual domain micro-animations
+      ballMesh.rotation.y = elapsed * 1.4;
+      ballMesh.rotation.x = elapsed * 0.65;
+      ilcaOrb.rotation.z = -0.12 + Math.sin(elapsed * 1.9) * 0.07;
+      const sweep = Math.sin(elapsed * 2.6) * 0.36;
+      miniPortOar.rotation.y = -sweep;
+      miniStarboardOar.rotation.y = sweep;
+      barMeshes.forEach((bar) => {
+        const baseH = bar.userData.baseH as number;
+        const phase = bar.userData.phase as number;
+        const h = baseH * (0.72 + 0.38 * (0.5 + 0.5 * Math.sin(elapsed * 2.5 + phase)));
+        bar.scale.y = h;
+        bar.position.y = -0.19 + h / 2;
+      });
+      reticleOuter.rotation.z = elapsed * 0.9;
+      reticleInner.rotation.x = -elapsed * 1.15;
     },
   };
 }

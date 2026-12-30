@@ -11,6 +11,7 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { getApplications } from '../i18n/translations';
 import { downloadCsv } from '../utils/exportReport';
 import { triggerHaptic } from '../utils/haptics';
+import { AvailabilityBadge } from './BrandMark';
 
 interface EcosystemComparisonMatrixProps {
   onSelectApp: (slug: string) => void;
@@ -68,7 +69,7 @@ const MATRIX_SPECS: Record<string, MatrixSpec> = {
     metricsFr: 'Heatmap tirs · Arc de tir · % Réussite',
     aiCoach: true,
     computerVision: 'Pose & Ball Trajectory',
-    offlineField: false,
+    offlineField: true,
     formatRulesEn: '1v1 / 3v3 / 5v5 & Tournaments',
     formatRulesFr: '1v1 / 3v3 / 5v5 & Tournois',
   },
@@ -121,6 +122,7 @@ export const EcosystemComparisonMatrix: React.FC<
       'Sport',
       isFr ? 'Catégorie' : 'Category',
       isFr ? 'Métriques clés' : 'Key Telemetry',
+      isFr ? 'Plateforme' : 'Platform',
       isFr ? 'Coach IA' : 'AI Coach',
       isFr ? 'Vision / Suivi' : 'Vision / Tracking',
       isFr ? 'Mode hors ligne' : 'Offline Ready',
@@ -134,6 +136,7 @@ export const EcosystemComparisonMatrix: React.FC<
         app.sport,
         isFr ? spec.typeFr : spec.typeEn,
         isFr ? spec.metricsFr : spec.metricsEn,
+        app.availabilityLabel ?? (isFr ? 'Application web' : 'Web App'),
         spec.aiCoach ? 'Yes' : 'No',
         spec.computerVision,
         spec.offlineField ? 'Yes' : 'No',
@@ -231,6 +234,7 @@ export const EcosystemComparisonMatrix: React.FC<
                   </th>
                   <th className="py-4 px-4">{isFr ? 'Catégorie' : 'Mode'}</th>
                   <th className="py-4 px-4">{isFr ? 'Télémétrie' : 'Key Telemetry'}</th>
+                  <th className="py-4 px-4">{isFr ? 'Plateforme' : 'Platform'}</th>
                   <th className="py-4 px-4 text-center">{isFr ? 'Coach IA' : 'AI Coach'}</th>
                   <th className="py-4 px-4 text-center">{isFr ? 'Hors ligne' : 'Offline'}</th>
                   <th className="py-4 px-4">{isFr ? 'Formats / Règles' : 'Formats & Rules'}</th>
@@ -268,6 +272,19 @@ export const EcosystemComparisonMatrix: React.FC<
                       </td>
                       <td className="py-4 px-4 text-xs font-mono text-slate-300 max-w-[230px]">
                         {isFr ? spec.metricsFr : spec.metricsEn}
+                      </td>
+                      <td className="py-4 px-4 whitespace-nowrap">
+                        {app.supportsMobileAndWeb && app.availabilityLabel ? (
+                          <AvailabilityBadge
+                            label={app.availabilityLabel}
+                            accentHex={app.accentHex}
+                            compact
+                          />
+                        ) : (
+                          <span className="text-xs font-mono text-slate-400">
+                            {isFr ? 'Application web' : 'Web App'}
+                          </span>
+                        )}
                       </td>
                       <td className="py-4 px-4 text-center">
                         {spec.aiCoach ? (

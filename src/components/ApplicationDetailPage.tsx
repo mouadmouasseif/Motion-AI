@@ -16,7 +16,7 @@ import { FOUNDER_WEBSITE, MotionApplication } from '../data/ecosystem';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getApplications } from '../i18n/translations';
 import { triggerHaptic } from '../utils/haptics';
-import { AppEmblem, CampaignVisual } from './BrandMark';
+import { AppEmblem, AvailabilityBadge, CampaignVisual } from './BrandMark';
 import { InteractiveAppSandbox } from './InteractiveAppSandbox';
 import { BiomechanicsAnalysisSection } from './BiomechanicsAnalysisSection';
 import { AIVisionScanModule } from './AIVisionScanModule';
@@ -95,12 +95,20 @@ export const ApplicationDetailPage: React.FC<ApplicationDetailPageProps> = ({
             transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-6 flex flex-col justify-center"
           >
-            <p
-              className="text-xs font-medium tracking-[0.2em] uppercase"
-              style={{ color: application.accentHex }}
-            >
-              {application.categoryLabel}
-            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <p
+                className="text-xs font-medium tracking-[0.2em] uppercase"
+                style={{ color: application.accentHex }}
+              >
+                {application.categoryLabel}
+              </p>
+              {application.supportsMobileAndWeb && application.availabilityLabel && (
+                <AvailabilityBadge
+                  label={application.availabilityLabel}
+                  accentHex={application.accentHex}
+                />
+              )}
+            </div>
 
             <div className="mt-4 flex flex-wrap items-center gap-4">
               <AppEmblem
@@ -124,6 +132,12 @@ export const ApplicationDetailPage: React.FC<ApplicationDetailPageProps> = ({
             <p className="mt-6 text-base sm:text-lg text-slate-200 leading-relaxed">
               {application.overview}
             </p>
+
+            {application.supportsMobileAndWeb && application.availabilityDetail && (
+              <p className="mt-4 text-sm text-[#FF6B1A] font-medium">
+                {application.availabilityDetail}
+              </p>
+            )}
 
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <a

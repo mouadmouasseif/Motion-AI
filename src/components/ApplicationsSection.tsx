@@ -5,7 +5,7 @@ import { MotionApplication, SportCategory } from '../data/ecosystem';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getApplications } from '../i18n/translations';
 import { triggerHaptic } from '../utils/haptics';
-import { AppEmblem, CampaignVisual } from './BrandMark';
+import { AppEmblem, AvailabilityBadge, CampaignVisual } from './BrandMark';
 import { ParallaxMedia } from './ParallaxLayer';
 import { TiltCard3D } from './TiltCard3D';
 
@@ -130,12 +130,21 @@ export const ApplicationsSection: React.FC<ApplicationsSectionProps> = ({
                   }`}
                 >
                   <div>
-                    <p
-                      className="text-xs font-medium tracking-[0.16em] uppercase"
-                      style={{ color: app.accentHex }}
-                    >
-                      {app.categoryLabel}
-                    </p>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p
+                        className="text-xs font-medium tracking-[0.16em] uppercase"
+                        style={{ color: app.accentHex }}
+                      >
+                        {app.categoryLabel}
+                      </p>
+                      {app.supportsMobileAndWeb && app.availabilityLabel && (
+                        <AvailabilityBadge
+                          label={app.availabilityLabel}
+                          accentHex={app.accentHex}
+                          compact
+                        />
+                      )}
+                    </div>
 
                     <div className="mt-4 flex flex-wrap items-center gap-4">
                       <AppEmblem

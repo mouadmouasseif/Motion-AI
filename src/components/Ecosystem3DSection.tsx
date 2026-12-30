@@ -39,9 +39,9 @@ const CAMERA_PRESETS: Record<
   CameraPresetId,
   { pos: [number, number, number]; target: [number, number, number] }
 > = {
-  perspective: { pos: [4.6, 2.75, 5.2], target: [0, 1.15, 0] },
-  top: { pos: [0.01, 6.9, 0.85], target: [0, 0.85, 0] },
-  side: { pos: [6.1, 1.55, 0.25], target: [0, 1.15, 0] },
+  perspective: { pos: [4.8, 3.05, 6.2], target: [0, 1.32, 0] },
+  top: { pos: [0.01, 7.9, 1.05], target: [0, 1.0, 0] },
+  side: { pos: [6.8, 1.75, 0.35], target: [0, 1.32, 0] },
 };
 
 const SCENE_TO_APPS: Record<SportSceneId, string[]> = {

@@ -53,6 +53,7 @@ import {
   StoredAthleteSession,
 } from '../utils/storage';
 import { AthleteComparePanel } from './AthleteComparePanel';
+import { PartnerClubComparePanel } from './PartnerClubComparePanel';
 
 interface CustomTooltipPayloadItem {
   name?: string;
@@ -1157,6 +1158,18 @@ export const GlobalPerformanceMetricsSection: React.FC<
                   </ResponsiveContainer>
                 </div>
               </div>
+            </div>
+
+            {/* Side-by-Side Partner Club Telemetry Comparison */}
+            <div className={syncPulseClass}>
+              <PartnerClubComparePanel
+                onFilterBySport={(sport) => {
+                  setFilter(sport);
+                  setTeamFilter('all');
+                  setView('athletes');
+                }}
+                onSearchQuery={(query) => setSearchQuery(query)}
+              />
             </div>
 
             {/* Interactive Head-to-Head Compare Panel */}

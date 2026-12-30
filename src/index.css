@@ -99,6 +99,84 @@
   z-index: 15;
 }
 
+/* Radar chart vertex sonar pulse, ambient concentric rings & comparison flash */
+@keyframes radarVertexPulse {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.72;
+  }
+  70% {
+    transform: scale(2.75);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.75);
+    opacity: 0;
+  }
+}
+
+@keyframes radarRingBreathe {
+  0%, 100% {
+    transform: scale(0.94);
+    opacity: 0.22;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 0.06;
+  }
+}
+
+@keyframes radarSweepSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes radarCompareFlash {
+  0% {
+    box-shadow: 0 0 0 0 rgba(36, 217, 255, 0.36), inset 0 0 24px rgba(36, 217, 255, 0.14);
+    border-color: rgba(36, 217, 255, 0.65);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(36, 217, 255, 0), inset 0 0 0 rgba(36, 217, 255, 0);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+}
+
+.radar-vertex-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: radarVertexPulse 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.radar-vertex-pulse-focused {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: radarVertexPulse 1.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.radar-ring-breathe {
+  animation: radarRingBreathe 3.8s ease-in-out infinite;
+}
+
+.radar-sweep-cone {
+  background: conic-gradient(
+    from 0deg,
+    rgba(36, 217, 255, 0.14) 0deg,
+    rgba(141, 60, 255, 0.06) 28deg,
+    transparent 62deg,
+    transparent 360deg
+  );
+  animation: radarSweepSpin 8s linear infinite;
+}
+
+.radar-compare-flash {
+  animation: radarCompareFlash 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -110,8 +188,16 @@
     box-shadow: 0 0 18px -4px rgba(36, 217, 255, 0.32);
   }
 
-  .perf-sync-active::after {
+  .perf-sync-active::after,
+  .radar-sweep-cone {
     display: none;
+  }
+
+  .radar-vertex-pulse,
+  .radar-vertex-pulse-focused,
+  .radar-ring-breathe,
+  .radar-compare-flash {
+    animation: none;
   }
 }
 

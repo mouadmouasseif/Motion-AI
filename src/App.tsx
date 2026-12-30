@@ -169,7 +169,7 @@ function MotionAiShell() {
           </PerfProfiler>
           <PartnersSection />
           <WhyMotionSection />
-          <FounderSection />
+          <FounderSection onSelectApp={handleSelectApp} />
           <PerfProfiler id="FAQSection">
             <FAQSection onContactClick={() => navigateToHomeSection('contact')} />
           </PerfProfiler>

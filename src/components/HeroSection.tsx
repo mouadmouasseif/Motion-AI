@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { ArrowRight, ChevronDown } from 'lucide-react';
+import { ArrowRight, ChevronDown, Globe, Smartphone } from 'lucide-react';
 import {
   motion,
   useReducedMotion,
@@ -10,7 +10,7 @@ import { FOUNDER_WEBSITE, MotionApplication } from '../data/ecosystem';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getApplications } from '../i18n/translations';
 import { triggerHaptic } from '../utils/haptics';
-import { CampaignVisual } from './BrandMark';
+import { AppEmblem, CampaignVisual } from './BrandMark';
 import { HeroMotionField3D } from './three/HeroMotionField3D';
 import { TiltCard3D } from './TiltCard3D';
 
@@ -225,9 +225,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         </div>
       </div>
 
-      {/* Bottom Ecosystem Quick-Jump Strip */}
+      {/* Bottom Official 5-App Logo & Quick-Jump Strip */}
       <div className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-4">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 border-t border-white/10 pt-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 border-t border-white/10 pt-5">
           {applications.map((app: MotionApplication, idx: number) => (
             <button
               key={app.id}
@@ -236,9 +236,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 triggerHaptic('select');
                 onSelectApp(app.slug);
               }}
-              className="group text-left p-3 rounded-xl border border-white/8 hover:border-white/20 bg-[#0D0E1B]/70 hover:bg-[#121426] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#24D9FF]"
+              className="group text-left p-3.5 rounded-xl border border-white/10 hover:border-white/25 bg-[#0D0E1B]/80 hover:bg-[#121426] transition-all duration-200 flex flex-col justify-between gap-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#24D9FF]"
             >
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center justify-between gap-2 w-full">
                 <span className="font-mono text-[11px] tabular-nums text-slate-500">
                   0{idx + 1}
                 </span>
@@ -249,9 +249,35 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   {t.apps.sportLabels[app.sport]}
                 </span>
               </div>
-              <p className="font-display text-lg font-bold tracking-wide text-white group-hover:text-[#24D9FF] transition-colors mt-1 truncate">
-                {app.name}
-              </p>
+
+              <div className="min-h-[48px] flex items-center">
+                <AppEmblem
+                  slug={app.slug}
+                  name={app.name}
+                  accentHex={app.accentHex}
+                  logoSrc={app.logoSrc}
+                  logoSurface={app.logoSurface}
+                  logoLayout={app.logoLayout}
+                  compact
+                />
+              </div>
+
+              <div>
+                <p className="font-display text-base font-bold tracking-wide text-white group-hover:text-[#24D9FF] transition-colors truncate">
+                  {app.name}
+                </p>
+                {app.supportsMobileAndWeb && app.availabilityLabel ? (
+                  <p className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-mono text-[#FF6B1A] truncate">
+                    <Smartphone className="w-3 h-3 shrink-0" aria-hidden="true" />
+                    <Globe className="w-3 h-3 shrink-0" aria-hidden="true" />
+                    <span className="text-slate-300 truncate">{app.availabilityLabel}</span>
+                  </p>
+                ) : (
+                  <p className="mt-0.5 text-[10px] font-mono text-slate-500 truncate">
+                    {language === 'fr' ? 'Application web' : 'Web App'}
+                  </p>
+                )}
+              </div>
             </button>
           ))}
         </div>

@@ -112,8 +112,8 @@ const PARTNERS: PartnerEntry[] = [
     category: 'basketball',
     categoryLabelEn: 'Basketball',
     categoryLabelFr: 'Basketball',
-    teamsEn: 'Women Squad',
-    teamsFr: 'Équipe Féminine',
+    teamsEn: 'Women & Men Squads',
+    teamsFr: 'Équipes Féminine & Masculine',
     logoSrc: '/assets/aistudio/fus_51f4d657.png',
     accentHex: '#FF6B1A',
   },
@@ -336,8 +336,8 @@ export const PartnersSection: React.FC = () => {
             </p>
             <p>
               {isFr
-                ? 'Basketball : FUS (F) · MSR (H & F) · AS Salé (F & H)'
-                : 'Basketball: FUS Women · MSR Men & Women · AS Salé Women & Men'}
+                ? 'Basketball : FUS (F & H) · MSR (H & F) · AS Salé (F & H)'
+                : 'Basketball: FUS Women & Men · MSR Men & Women · AS Salé Women & Men'}
             </p>
           </div>
         </motion.div>

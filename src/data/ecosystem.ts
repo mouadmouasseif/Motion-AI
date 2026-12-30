@@ -24,8 +24,11 @@ export interface MotionApplication {
   accentBorderClass: string;
   accentBgSoftClass: string;
   logoSrc?: string;
-  logoSurface?: 'dark' | 'light';
+  logoSurface?: 'dark' | 'light' | 'badge';
   logoLayout?: 'icon' | 'horizontal';
+  supportsMobileAndWeb?: boolean;
+  availabilityLabel?: string;
+  availabilityDetail?: string;
   heroImage: string;
   heroImageAlt: string;
   summary: string;
@@ -130,7 +133,7 @@ export const MOTION_APPLICATIONS: MotionApplication[] = [
     accentTextClass: 'text-[#8D3CFF]',
     accentBorderClass: 'border-[#8D3CFF]/30',
     accentBgSoftClass: 'bg-[#8D3CFF]/10',
-    logoSrc: '/assets/aistudio/icon-192_ec247eb3.png',
+    logoSrc: '/logos/rowmotion-race.png',
     logoSurface: 'dark',
     logoLayout: 'icon',
     heroImage: '/assets/aistudio/7_5a8c12de.png',
@@ -203,20 +206,23 @@ export const MOTION_APPLICATIONS: MotionApplication[] = [
     accentTextClass: 'text-[#FF6B1A]',
     accentBorderClass: 'border-[#FF6B1A]/30',
     accentBgSoftClass: 'bg-[#FF6B1A]/10',
-    logoSrc: '/assets/aistudio/icon-512_cca463c1.png',
+    logoSrc: '/logos/basketmotion-ai.png',
     logoSurface: 'dark',
     logoLayout: 'icon',
+    supportsMobileAndWeb: true,
+    availabilityLabel: 'Mobile · Online & Offline',
+    availabilityDetail: 'Now available as a mobile app and online with built-in offline mode for court-side use anywhere.',
     heroImage: '/assets/aistudio/3_6bfb5b35.png',
     heroImageAlt: 'BasketMotion AI campaign visual showing basketball player mid-air with cyan trajectory tracking lines',
     summary:
-      'A basketball AI performance platform uniting movement & stats analysis, interactive Shot Chart Heatmaps, a Personalized AI Coach, and dedicated workflows for 1v1, 3v3, and 5v5 teams & tournaments.',
+      'Now available on mobile, online, and in offline mode: a basketball AI performance platform uniting movement & stats analysis, interactive Shot Chart Heatmaps, a Personalized AI Coach, and dedicated workflows for 1v1, 3v3, and 5v5 teams & tournaments.',
     overview:
-      'Basketball development thrives on purposeful film and shot-data review across every game format. BasketMotion AI empowers players, coaches, and tournament organizers to break down 1v1 drills, 3v3 half-court games, and 5v5 matchups—combining Shot Chart Heatmaps, shooting arc tracking, movement stats, and Personalized AI Coach feedback.',
+      'Basketball development thrives on purposeful film and shot-data review across every game format—even in gyms without Wi-Fi. Now available as a mobile app, online in the browser, and with full offline mode, BasketMotion AI empowers players, coaches, and tournament organizers to break down 1v1 drills, 3v3 half-court games, and 5v5 matchups with Shot Chart Heatmaps, shooting arc tracking, movement stats, and Personalized AI Coach feedback.',
     audience: ['Basketball Players', 'Skills & Team Coaches', '1v1 / 3v3 / 5v5 Leagues & Academies'],
     problemStatement:
-      'Raw court footage and fragmented box scores fail to show where players shoot best, how release mechanics hold up under pressure, or how stats carry across 1v1, 3v3, and 5v5 play.',
+      'Raw court footage and fragmented box scores fail to show where players shoot best, how release mechanics hold up under pressure, or how stats carry across 1v1, 3v3, and 5v5 play—especially on outdoor courts or gyms without reliable internet.',
     solutionApproach:
-      'BasketMotion AI streamlines video & shot tracking with visual Shot Chart Heatmaps, format-aware team/tournament logs (1v1 / 3v3 / 5v5), and Personalized AI Coach recommendations.',
+      'BasketMotion AI streamlines video & shot tracking with offline-ready court capture, visual Shot Chart Heatmaps, format-aware team/tournament logs (1v1 / 3v3 / 5v5), and Personalized AI Coach recommendations.',
     capabilities: [
       {
         title: 'Video & Shot Tracking Heatmap',
@@ -231,23 +237,23 @@ export const MOTION_APPLICATIONS: MotionApplication[] = [
         status: 'Core Focus',
       },
       {
-        title: 'Movement & Stats Analysis',
+        title: 'Offline Court-Side Mode',
         description:
-          'Inspect court spacing, deceleration footwork, and shooting release posture frame by frame.',
-        status: 'In Development',
+          'Log games, track shots, and run training workflows offline without Wi-Fi or mobile data, then access your ecosystem online.',
+        status: 'Core Focus',
       },
       {
-        title: 'Personalized AI Coach',
+        title: 'Movement Analysis & AI Coach',
         description:
-          'Automated training feedback pinpointing high-efficiency court zones and mechanical adjustments.',
+          'Inspect court spacing, deceleration footwork, and shooting posture frame by frame with Personalized AI Coach feedback.',
         status: 'In Development',
       },
     ],
     workflowSteps: [
       {
         step: '01',
-        title: 'Select Format & Upload Film',
-        detail: 'Tag your 1v1 workout, 3v3 tournament game, or 5v5 match footage.',
+        title: 'Launch Online or Offline',
+        detail: 'Open BasketMotion AI on mobile or web, tag your 1v1, 3v3, or 5v5 session, and track courtside even without Wi-Fi.',
       },
       {
         step: '02',
@@ -261,7 +267,7 @@ export const MOTION_APPLICATIONS: MotionApplication[] = [
       },
     ],
     liveUrl: 'https://basketmotion-ai.vercel.app/',
-    releaseStage: 'Live Ecosystem Application',
+    releaseStage: 'Mobile App · Online & Offline',
   },
   {
     id: 'sailmotion-ai',
@@ -349,8 +355,8 @@ export const MOTION_APPLICATIONS: MotionApplication[] = [
     accentTextClass: 'text-[#24D9FF]',
     accentBorderClass: 'border-[#24D9FF]/30',
     accentBgSoftClass: 'bg-[#24D9FF]/10',
-    logoSrc: '/assets/aistudio/logo-sailmotion-race_610df7f4.png',
-    logoSurface: 'light',
+    logoSrc: '/logos/sailmotion-race.png',
+    logoSurface: 'dark',
     logoLayout: 'horizontal',
     heroImage: '/assets/aistudio/6_00e503ef.png',
     heroImageAlt: 'SailMotion RACE campaign visual showing fleet of racing yachts following glowing cyan course line past purple marks',

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Activity, Compass, Flag, Timer, Trophy } from 'lucide-react';
+import { Activity, Compass, Flag, Globe, Smartphone, Timer, Trophy } from 'lucide-react';
 
 interface BrandMarkProps {
   className?: string;
@@ -87,13 +87,43 @@ export const MouadMark: React.FC<MouadMarkProps> = ({ className = 'h-7 w-7' }) =
   );
 };
 
+interface AvailabilityBadgeProps {
+  label: string;
+  accentHex?: string;
+  compact?: boolean;
+  className?: string;
+}
+
+export const AvailabilityBadge: React.FC<AvailabilityBadgeProps> = ({
+  label,
+  accentHex = '#FF6B1A',
+  compact = false,
+  className = '',
+}) => (
+  <span
+    className={`inline-flex items-center gap-1.5 rounded-md border font-mono uppercase tracking-wider whitespace-nowrap shrink-0 ${
+      compact ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-1 text-[11px]'
+    } ${className}`}
+    style={{
+      borderColor: `${accentHex}55`,
+      backgroundColor: `${accentHex}14`,
+      color: accentHex,
+    }}
+  >
+    <Smartphone className={compact ? 'w-3 h-3 shrink-0' : 'w-3.5 h-3.5 shrink-0'} aria-hidden="true" />
+    <Globe className={compact ? 'w-3 h-3 shrink-0' : 'w-3.5 h-3.5 shrink-0'} aria-hidden="true" />
+    <span className="text-white font-medium tracking-wide normal-case">{label}</span>
+  </span>
+);
+
 interface AppEmblemProps {
   slug: string;
   name?: string;
   accentHex: string;
   logoSrc?: string;
-  logoSurface?: 'dark' | 'light';
+  logoSurface?: 'dark' | 'light' | 'badge';
   logoLayout?: 'icon' | 'horizontal';
+  compact?: boolean;
   className?: string;
 }
 
@@ -102,53 +132,35 @@ export const AppEmblem: React.FC<AppEmblemProps> = ({
   name = 'Application',
   accentHex,
   logoSrc,
-  logoSurface = 'dark',
   logoLayout = 'icon',
+  compact = false,
   className = '',
 }) => {
   const [logoError, setLogoError] = useState(false);
 
   if (logoSrc && !logoError) {
-    if (logoLayout === 'horizontal') {
-      return (
-        <div
-          className={`inline-flex items-center justify-center rounded-xl border px-3 py-2 shrink-0 ${
-            logoSurface === 'light'
-              ? 'bg-white/95 border-white/20'
-              : 'bg-[#070710]/90 border-white/12'
-          } ${className}`}
-          style={{
-            boxShadow: `0 0 24px -8px ${accentHex}45`,
-          }}
-        >
-          <img
-            src={logoSrc}
-            alt={`${name} official logo`}
-            referrerPolicy="no-referrer"
-            onError={() => setLogoError(true)}
-            className="h-9 sm:h-11 w-auto max-w-[180px] object-contain select-none"
-          />
-        </div>
-      );
-    }
+    const imgSize =
+      logoLayout === 'horizontal'
+        ? compact
+          ? 'h-9 w-auto max-w-[148px]'
+          : 'h-11 sm:h-12 w-auto max-w-[200px]'
+        : compact
+          ? 'h-11 w-auto max-w-[100px]'
+          : 'h-14 sm:h-16 w-auto max-w-[140px]';
 
     return (
       <div
-        className={`inline-flex items-center justify-center rounded-xl border overflow-hidden p-1 shrink-0 ${
-          logoSurface === 'light'
-            ? 'bg-white/95 border-white/20'
-            : 'bg-black border-white/15'
-        } ${className || 'w-16 h-16'}`}
+        className={`inline-flex items-center justify-center shrink-0 bg-transparent border-0 p-0 ${className}`}
         style={{
-          boxShadow: `0 0 24px -6px ${accentHex}55`,
+          filter: `drop-shadow(0 0 14px ${accentHex}40)`,
         }}
       >
         <img
           src={logoSrc}
-          alt={`${name} official icon`}
+          alt={`${name} official logo`}
           referrerPolicy="no-referrer"
           onError={() => setLogoError(true)}
-          className="w-full h-full object-contain select-none"
+          className={`${imgSize} object-contain select-none`}
         />
       </div>
     );

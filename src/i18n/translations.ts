@@ -643,10 +643,10 @@ export const TRANSLATIONS: Record<Language, SiteTranslations> = {
       scenes: {
         core: {
           tab: 'MOTION Core',
-          kicker: 'Unified Sports-Tech Architecture',
+          kicker: 'Official Logo · Multi-Domain Orbit',
           title: 'MOTION AI Core',
           description:
-            'Dual gyroscopic tracking rings and helical motion-capture keypoints linking biomechanics and race intelligence.',
+            'Sculptural 3D M emblem orbited by basketball, ILCA sailing, rowing, live telemetry data bars, and kinematic analysis nodes.',
         },
         rowing: {
           tab: 'Rowing 3D',
@@ -1316,10 +1316,10 @@ export const TRANSLATIONS: Record<Language, SiteTranslations> = {
       scenes: {
         core: {
           tab: 'Noyau MOTION',
-          kicker: 'Architecture Sports-Tech Unifiée',
+          kicker: 'Logo Officiel · Orbite Multi-Domaines',
           title: 'Noyau MOTION AI',
           description:
-            'Anneaux gyroscopiques et points de capture hélicoïdaux reliant biomécanique et gestion de compétition.',
+            'Emblème 3D sculpté du logo M entouré en orbite du basketball, de la voile ILCA, de l’aviron, des colonnes de données et des nœuds d’analyse.',
         },
         rowing: {
           tab: 'Aviron 3D',
@@ -1987,16 +1987,19 @@ const FR_APPLICATIONS_OVERRIDES: Record<
     shortTagline: 'ANALYZE. IMPROVE. DOMINATE.',
     discipline: 'Analyse de Performance par IA',
     categoryLabel: 'Basketball · Analyse de Performance par IA',
-    releaseStage: 'Application active de l’écosystème',
+    releaseStage: 'Mobile · En ligne & Hors ligne',
+    availabilityLabel: 'Mobile · En ligne & Hors ligne',
+    availabilityDetail:
+      'Maintenant disponible sur mobile et en ligne, avec mode hors ligne intégré pour les terrains sans Wi-Fi.',
     summary:
-      'Une plateforme d’analyse IA pour le basketball combinant analyse des mouvements & stats, Shot Chart Heatmap interactive, Coach IA personnalisé et formats Matchs 1v1 / 3v3 / 5v5 (équipes & tournois).',
+      'Maintenant disponible sur mobile, en ligne et hors ligne : une plateforme IA pour le basketball combinant analyse des mouvements & stats, Shot Chart Heatmap interactive, Coach IA personnalisé et formats 1v1 / 3v3 / 5v5 (équipes & tournois).',
     overview:
-      'La progression au basketball repose sur la précision du tir et la lecture du jeu quel que soit le format. BasketMotion AI accompagne joueurs, coachs et organisateurs sur les matchs 1v1, 3v3 et 5v5 avec Shot Chart Heatmap, suivi vidéo de tir, statistiques de mouvement et Coach IA personnalisé.',
+      'La progression au basketball repose sur la précision du tir et la lecture du jeu quel que soit le format, même dans un gymnase sans connexion. Désormais disponible en application mobile, en ligne et en mode hors ligne, BasketMotion AI accompagne joueurs, coachs et organisateurs sur les matchs 1v1, 3v3 et 5v5 avec Shot Chart Heatmap, suivi vidéo de tir, statistiques de mouvement et Coach IA personnalisé.',
     audience: ['Joueurs de basketball', 'Entraîneurs & préparateurs', 'Tournois 1v1 / 3v3 / 5v5 & clubs'],
     problemStatement:
-      'Les vidéos brutes et feuilles de match classiques ne montrent ni les zones d’adresse réelles ni la mécanique du geste en situation de 1v1, 3v3 ou 5v5.',
+      'Les vidéos brutes et feuilles de match classiques ne montrent ni les zones d’adresse réelles ni la mécanique du geste en 1v1, 3v3 ou 5v5—particulièrement sur les terrains sans réseau.',
     solutionApproach:
-      'BasketMotion AI combine vidéo & shot tracking sur Shot Chart Heatmap, gestion multi-formats 1v1 / 3v3 / 5v5 et recommandations du Coach IA personnalisé.',
+      'BasketMotion AI combine suivi terrain hors ligne, vidéo & shot tracking sur Shot Chart Heatmap, gestion multi-formats 1v1 / 3v3 / 5v5 et recommandations du Coach IA personnalisé.',
     capabilities: [
       {
         title: 'Vidéo & Shot Tracking (Shot Chart Heatmap)',
@@ -2011,23 +2014,23 @@ const FR_APPLICATIONS_OVERRIDES: Record<
         status: 'Core Focus',
       },
       {
-        title: 'Analyse des mouvements et des stats',
+        title: 'Mode Hors Ligne Terrain',
         description:
-          'Examiner le placement, les décélérations, l’espacement et la posture de tir image par image.',
-        status: 'In Development',
+          'Saisissez vos matchs, suivez vos tirs et utilisez vos séances sans Wi-Fi ni data mobile.',
+        status: 'Core Focus',
       },
       {
-        title: 'Coach IA personnalisé',
+        title: 'Analyse des mouvements & Coach IA',
         description:
-          'Retours intelligents identifiant vos zones fortes et priorités d’entraînement.',
+          'Examiner le placement, les décélérations et la posture de tir image par image avec retours intelligents.',
         status: 'In Development',
       },
     ],
     workflowSteps: [
       {
         step: '01',
-        title: 'Choisir le format & importer',
-        detail: 'Sélectionnez vos séquences 1v1, matchs 3v3 ou rencontres 5v5 d’équipe.',
+        title: 'Lancer en ligne ou hors ligne',
+        detail: 'Ouvrez BasketMotion AI sur mobile ou web et enregistrez vos séances 1v1, 3v3 ou 5v5 même sans connexion.',
       },
       {
         step: '02',

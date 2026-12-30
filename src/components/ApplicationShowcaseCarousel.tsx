@@ -17,7 +17,7 @@ import { MotionApplication } from '../data/ecosystem';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getApplications, PREVIEW_MODULES_I18N } from '../i18n/translations';
 import { triggerHaptic } from '../utils/haptics';
-import { AppEmblem, CampaignVisual } from './BrandMark';
+import { AppEmblem, AvailabilityBadge, CampaignVisual } from './BrandMark';
 import { ParallaxLayer, ParallaxMedia } from './ParallaxLayer';
 
 interface ApplicationShowcaseCarouselProps {
@@ -565,12 +565,21 @@ export const ApplicationShowcaseCarousel: React.FC<
                       logoSurface={activeApp.logoSurface}
                       logoLayout={activeApp.logoLayout}
                     />
-                    <span
-                      className="text-xs font-medium tracking-[0.16em] uppercase"
-                      style={{ color: activeApp.accentHex }}
-                    >
-                      {activeApp.categoryLabel}
-                    </span>
+                    <div className="flex flex-col sm:items-end gap-2">
+                      <span
+                        className="text-xs font-medium tracking-[0.16em] uppercase"
+                        style={{ color: activeApp.accentHex }}
+                      >
+                        {activeApp.categoryLabel}
+                      </span>
+                      {activeApp.supportsMobileAndWeb && activeApp.availabilityLabel && (
+                        <AvailabilityBadge
+                          label={activeApp.availabilityLabel}
+                          accentHex={activeApp.accentHex}
+                          compact
+                        />
+                      )}
+                    </div>
                   </div>
 
                   <div className="mt-16 sm:mt-24 max-w-lg">
@@ -666,12 +675,21 @@ export const ApplicationShowcaseCarousel: React.FC<
           >
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <p
-                  className="text-xs font-medium tracking-[0.18em] uppercase"
-                  style={{ color: activeApp.accentHex }}
-                >
-                  {activeApp.categoryLabel}
-                </p>
+                <div className="flex flex-wrap items-center gap-3">
+                  <p
+                    className="text-xs font-medium tracking-[0.18em] uppercase"
+                    style={{ color: activeApp.accentHex }}
+                  >
+                    {activeApp.categoryLabel}
+                  </p>
+                  {activeApp.supportsMobileAndWeb && activeApp.availabilityLabel && (
+                    <AvailabilityBadge
+                      label={activeApp.availabilityLabel}
+                      accentHex={activeApp.accentHex}
+                      compact
+                    />
+                  )}
+                </div>
                 <h3 className="font-display text-3xl sm:text-5xl font-bold uppercase tracking-tight text-white mt-1">
                   {activeApp.name}
                 </h3>
