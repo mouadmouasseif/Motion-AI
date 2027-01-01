@@ -60,11 +60,11 @@ export const MOTION_APPLICATIONS: MotionApplication[] = [
     accentTextClass: 'text-[#24D9FF]',
     accentBorderClass: 'border-[#24D9FF]/30',
     accentBgSoftClass: 'bg-[#24D9FF]/10',
-    logoSrc: '/assets/aistudio/logo-horizontal-dark_428bb474.png',
+    logoSrc: '/images/opt/logo-rowmotion-ai.webp',
     logoSurface: 'dark',
     logoLayout: 'horizontal',
-    heroImage: '/assets/aistudio/4_d78b36b7.png',
-    heroImageAlt: 'RowMotion AI campaign visual showing single sculler with cyan stroke biomechanics trajectory curve',
+    heroImage: '/images/opt/rowmotion-ai.webp',
+    heroImageAlt: 'RowMotion AI single sculler on dark water with cyan biomechanical stroke arc and joint-tracking vectors',
     summary:
       'A rowing biomechanics and performance analysis application uniting technical posture review, Cadence / Power / Speed indicators, and a Personalized AI Coach for rowers and clubs.',
     overview:
@@ -133,11 +133,11 @@ export const MOTION_APPLICATIONS: MotionApplication[] = [
     accentTextClass: 'text-[#8D3CFF]',
     accentBorderClass: 'border-[#8D3CFF]/30',
     accentBgSoftClass: 'bg-[#8D3CFF]/10',
-    logoSrc: '/logos/rowmotion-race.png',
+    logoSrc: '/images/opt/logo-rowmotion-race.webp',
     logoSurface: 'dark',
     logoLayout: 'icon',
-    heroImage: '/assets/aistudio/7_5a8c12de.png',
-    heroImageAlt: 'RowMotion RACE campaign visual showing rower crossing glowing cyan finish line',
+    heroImage: '/images/opt/rowmotion-race.webp',
+    heroImageAlt: 'RowMotion RACE 6-lane 2000m regatta crossing glowing cyan optical finish timing beam with purple lane dividers',
     summary:
       'A rowing competition management platform engineered for 2000 m real-time timing & results, automated boat & lane draws, and offline-ready field operations without local Wi-Fi (Firebase Realtime DB).',
     overview:
@@ -206,14 +206,14 @@ export const MOTION_APPLICATIONS: MotionApplication[] = [
     accentTextClass: 'text-[#FF6B1A]',
     accentBorderClass: 'border-[#FF6B1A]/30',
     accentBgSoftClass: 'bg-[#FF6B1A]/10',
-    logoSrc: '/logos/basketmotion-ai.png',
+    logoSrc: '/images/opt/logo-basketmotion.webp',
     logoSurface: 'dark',
     logoLayout: 'icon',
     supportsMobileAndWeb: true,
     availabilityLabel: 'Mobile · Online & Offline',
     availabilityDetail: 'Now available as a mobile app and online with built-in offline mode for court-side use anywhere.',
-    heroImage: '/assets/aistudio/3_6bfb5b35.png',
-    heroImageAlt: 'BasketMotion AI campaign visual showing basketball player mid-air with cyan trajectory tracking lines',
+    heroImage: '/images/opt/basketmotion-ai.webp',
+    heroImageAlt: 'BasketMotion AI shooter mid-air with orange parabolic shot arc, glowing floor heatmap zones, and cyan pose vectors',
     summary:
       'Now available on mobile, online, and in offline mode: a basketball AI performance platform uniting movement & stats analysis, interactive Shot Chart Heatmaps, a Personalized AI Coach, and dedicated workflows for 1v1, 3v3, and 5v5 teams & tournaments.',
     overview:
@@ -282,11 +282,11 @@ export const MOTION_APPLICATIONS: MotionApplication[] = [
     accentTextClass: 'text-[#24D9FF]',
     accentBorderClass: 'border-[#24D9FF]/30',
     accentBgSoftClass: 'bg-[#24D9FF]/10',
-    logoSrc: '/assets/aistudio/navflow-official-logo_90bb8bc3.png',
+    logoSrc: '/images/opt/logo-sailmotion-ai.webp',
     logoSurface: 'dark',
     logoLayout: 'horizontal',
-    heroImage: '/assets/aistudio/5_76658fd0.png',
-    heroImageAlt: 'SailMotion AI campaign visual showing dinghy sailor with cyan wind streamlines and purple trajectory rings',
+    heroImage: '/images/opt/sailmotion-ai.webp',
+    heroImageAlt: 'SailMotion AI Olympic ILCA dinghy hiking upwind with glowing cyan aerodynamic wind streamlines across the sail',
     summary:
       'A sailing performance and technique platform combining MediaPipe Computer Vision, ILCA class strategy & conditions analysis, and Personalized AI Coaching for dinghy sailors.',
     overview:
@@ -355,11 +355,11 @@ export const MOTION_APPLICATIONS: MotionApplication[] = [
     accentTextClass: 'text-[#24D9FF]',
     accentBorderClass: 'border-[#24D9FF]/30',
     accentBgSoftClass: 'bg-[#24D9FF]/10',
-    logoSrc: '/logos/sailmotion-race.png',
+    logoSrc: '/images/opt/logo-sailmotion-race.webp',
     logoSurface: 'dark',
     logoLayout: 'horizontal',
-    heroImage: '/assets/aistudio/6_00e503ef.png',
-    heroImageAlt: 'SailMotion RACE campaign visual showing fleet of racing yachts following glowing cyan course line past purple marks',
+    heroImage: '/images/opt/sailmotion-race.webp',
+    heroImageAlt: 'SailMotion RACE fleet of ILCA dinghies rounding glowing violet windward mark with cyan tactical laylines',
     summary:
       'A regatta management platform built around World Sailing & ILCA rules, featuring Draw & Boat List coordination, interactive course maps, real-time timing, and Live Results.',
     overview:

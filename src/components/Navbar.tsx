@@ -50,6 +50,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     { label: t.nav.ecosystem, sectionId: 'ecosystem' },
     { label: t.nav.applications, sectionId: 'applications' },
     { label: t.nav.technology, sectionId: 'technology' },
+    { label: language === 'fr' ? 'Offres' : 'Pricing', sectionId: 'pricing' },
     { label: t.nav.about, sectionId: 'founder' },
     { label: t.nav.contact, sectionId: 'contact' },
   ];
@@ -285,7 +286,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       if (items.length === 0) return null;
       return (
         <div className="py-1.5">
-          <p className="px-3.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">
+          <p className="px-3.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
             {label}
           </p>
           {items.map((item) => {
@@ -325,7 +326,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     </p>
                   </div>
                 </div>
-                <ArrowUpRight className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
               </button>
             );
           })}

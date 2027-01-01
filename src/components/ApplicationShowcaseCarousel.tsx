@@ -155,6 +155,20 @@ export const ApplicationShowcaseCarousel: React.FC<
               {preview.rows[2]?.tag ?? 'AI'}
             </span>
           </div>
+
+          <div className={`px-3.5 py-2 rounded-xl border border-[#FF6B1A]/30 bg-[#070710]/90 flex items-center justify-between gap-3 ${syncPulseClass}`}>
+            <div className="flex items-center gap-2 min-w-0">
+              <WifiOff className="w-3.5 h-3.5 text-[#FF6B1A] shrink-0" aria-hidden="true" />
+              <span className="text-[11px] font-medium text-white truncate">
+                {language === 'fr'
+                  ? 'Mode hors ligne · Terrain sans Wi-Fi'
+                  : 'Offline Mode · Court-side without Wi-Fi'}
+              </span>
+            </div>
+            <span className="font-mono text-[10px] text-[#FF6B1A] shrink-0">
+              {language === 'fr' ? 'ACTIF' : 'READY'}
+            </span>
+          </div>
         </div>
       );
     }

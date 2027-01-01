@@ -1,0 +1,73 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "MOTION AI — Sports Performance & Race Tech",
+    "publisher": "motion-ai.vercel.app"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:motion-ai.vercel.app:docs:ecosystem-overview",
+      "displayName": "MOTION AI Ecosystem Documentation (llms.txt)",
+      "type": "text/markdown",
+      "url": "https://motion-ai.vercel.app/llms.txt",
+      "representativeQueries": [
+        "What applications are included in the MOTION AI sports-tech ecosystem?",
+        "How does MOTION AI support rowing, basketball, and sailing analysis?",
+        "Who founded and developed MOTION AI?"
+      ]
+    },
+    {
+      "identifier": "urn:air:motion-ai.vercel.app:app:basketmotion-ai",
+      "displayName": "BasketMotion AI Web & Mobile Platform",
+      "type": "text/html",
+      "url": "https://basketmotion-ai.vercel.app/",
+      "representativeQueries": [
+        "Open BasketMotion AI for shot chart and 1v1/3v3/5v5 game analysis",
+        "Does BasketMotion AI support offline court-side mobile mode?",
+        "Analyze basketball player performance with BasketMotion AI"
+      ]
+    },
+    {
+      "identifier": "urn:air:motion-ai.vercel.app:app:rowmotion-ai",
+      "displayName": "RowMotion AI Biomechanics Platform",
+      "type": "text/html",
+      "url": "https://rowmotionai.vercel.app/",
+      "representativeQueries": [
+        "Analyze rowing stroke biomechanics, posture, and cadence with RowMotion AI",
+        "Compare rowing power output and split pace per 500m",
+        "Open RowMotion AI coaching platform"
+      ]
+    },
+    {
+      "identifier": "urn:air:motion-ai.vercel.app:app:rowmotion-race",
+      "displayName": "RowMotion RACE Regatta Management",
+      "type": "text/html",
+      "url": "https://rowmotion-race.vercel.app/",
+      "representativeQueries": [
+        "Manage a 2000m rowing regatta with automated 6-lane draws",
+        "Track live rowing regatta timing and results offline",
+        "Open RowMotion RACE platform"
+      ]
+    },
+    {
+      "identifier": "urn:air:motion-ai.vercel.app:app:sailmotion-ai",
+      "displayName": "SailMotion AI Technique Analysis",
+      "type": "text/html",
+      "url": "https://sailmotion-ai.vercel.app/",
+      "representativeQueries": [
+        "Analyze ILCA sailing posture, boom angle, and wind strategy",
+        "Open SailMotion AI computer vision platform"
+      ]
+    },
+    {
+      "identifier": "urn:air:motion-ai.vercel.app:app:sailmotion-race",
+      "displayName": "SailMotion RACE Regatta Management",
+      "type": "text/html",
+      "url": "https://sailmotion-race.vercel.app/",
+      "representativeQueries": [
+        "Manage ILCA sailing regattas aligned with World Sailing rules",
+        "View fleet draws, course layouts, and live sailing standings"
+      ]
+    }
+  ]
+}

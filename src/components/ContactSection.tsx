@@ -54,7 +54,19 @@ const SOCIAL_LINKS = [
   },
 ] as const;
 
-export const ContactSection: React.FC = () => {
+export interface ContactPrefillPayload {
+  id: number;
+  subject: string;
+  message: string;
+}
+
+interface ContactSectionProps {
+  prefillInquiry?: ContactPrefillPayload | null;
+}
+
+export const ContactSection: React.FC<ContactSectionProps> = ({
+  prefillInquiry = null,
+}) => {
   const { language, t } = useLanguage();
   const isFr = language === 'fr';
   const [form, setForm] = useState<FormState>({
@@ -76,6 +88,18 @@ export const ContactSection: React.FC = () => {
     window.addEventListener(CONTACTS_UPDATED_EVENT, syncHistory);
     return () => window.removeEventListener(CONTACTS_UPDATED_EVENT, syncHistory);
   }, []);
+
+  useEffect(() => {
+    if (!prefillInquiry) return;
+    setForm((prev) => ({
+      ...prev,
+      subject: prefillInquiry.subject,
+      message: prefillInquiry.message,
+    }));
+    setErrors({});
+    setSavedEntry(null);
+    setSubmitted(false);
+  }, [prefillInquiry]);
 
   const validate = (): FormErrors => {
     const next: FormErrors = {};
@@ -469,7 +493,7 @@ export const ContactSection: React.FC = () => {
                   </div>
 
                   <div className="pt-2 flex flex-wrap items-center justify-between gap-4">
-                    <span className="text-xs text-slate-500">
+                    <span className="text-xs text-slate-400">
                       {t.contact.requiredNote}
                     </span>
                     <button

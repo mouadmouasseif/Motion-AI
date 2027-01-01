@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import { LanguageProvider, useLanguage } from './i18n/LanguageContext';
 import { PerformanceSyncProvider } from './context/PerformanceSyncContext';
@@ -6,31 +6,90 @@ import { getLocalizedApplicationBySlug } from './i18n/translations';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { AboutSection } from './components/AboutSection';
-import { Ecosystem3DSection } from './components/Ecosystem3DSection';
-import { ApplicationShowcaseCarousel } from './components/ApplicationShowcaseCarousel';
 import { ApplicationsSection } from './components/ApplicationsSection';
 import { EcosystemComparisonMatrix } from './components/EcosystemComparisonMatrix';
 import { TechnologySection } from './components/TechnologySection';
-import { GlobalPerformanceMetricsSection } from './components/GlobalPerformanceMetricsSection';
 import { WhyMotionSection } from './components/WhyMotionSection';
-import { FounderSection } from './components/FounderSection';
 import { FAQSection } from './components/FAQSection';
-import { ContactSection } from './components/ContactSection';
+import { ContactSection, type ContactPrefillPayload } from './components/ContactSection';
 import { Footer } from './components/Footer';
-import { ApplicationDetailPage } from './components/ApplicationDetailPage';
-import { FloatingTelemetryWidget } from './components/FloatingTelemetryWidget';
-import { MotionTrailingCursor } from './components/MotionTrailingCursor';
 import { PerfProfiler } from './components/PerfProfiler';
-import { DevConsoleOverlay } from './components/DevConsoleOverlay';
 import { OfflineIndicator } from './components/OfflineIndicator';
-import { PartnersSection } from './components/PartnersSection';
-import { logAnalyticsEvent } from './lib/firebase';
+import { ViewportLazySection } from './components/ViewportLazySection';
+
+const FloatingTelemetryWidget = lazy(() =>
+  import('./components/FloatingTelemetryWidget').then((m) => ({
+    default: m.FloatingTelemetryWidget,
+  }))
+);
+const MotionTrailingCursor = lazy(() =>
+  import('./components/MotionTrailingCursor').then((m) => ({
+    default: m.MotionTrailingCursor,
+  }))
+);
+const DevConsoleOverlay = lazy(() =>
+  import('./components/DevConsoleOverlay').then((m) => ({
+    default: m.DevConsoleOverlay,
+  }))
+);
+
+const Ecosystem3DSection = lazy(() =>
+  import('./components/Ecosystem3DSection').then((m) => ({
+    default: m.Ecosystem3DSection,
+  }))
+);
+const ApplicationShowcaseCarousel = lazy(() =>
+  import('./components/ApplicationShowcaseCarousel').then((m) => ({
+    default: m.ApplicationShowcaseCarousel,
+  }))
+);
+const GlobalPerformanceMetricsSection = lazy(() =>
+  import('./components/GlobalPerformanceMetricsSection').then((m) => ({
+    default: m.GlobalPerformanceMetricsSection,
+  }))
+);
+const OlympicRowingSection = lazy(() =>
+  import('./components/OlympicRowingSection').then((m) => ({
+    default: m.OlympicRowingSection,
+  }))
+);
+const MoroccanBasketballSection = lazy(() =>
+  import('./components/MoroccanBasketballSection').then((m) => ({
+    default: m.MoroccanBasketballSection,
+  }))
+);
+const PartnersSection = lazy(() =>
+  import('./components/PartnersSection').then((m) => ({
+    default: m.PartnersSection,
+  }))
+);
+const FounderSection = lazy(() =>
+  import('./components/FounderSection').then((m) => ({
+    default: m.FounderSection,
+  }))
+);
+const MonetizationSection = lazy(() =>
+  import('./components/MonetizationSection').then((m) => ({
+    default: m.MonetizationSection,
+  }))
+);
+const ApplicationDetailPage = lazy(() =>
+  import('./components/ApplicationDetailPage').then((m) => ({
+    default: m.ApplicationDetailPage,
+  }))
+);
+
+function SectionFallback() {
+  return <div className="min-h-[240px] bg-[#070710]" aria-hidden="true" />;
+}
 
 function MotionAiShell() {
   const { language, t } = useLanguage();
   const [pathname, setPathname] = useState<string>(() =>
     typeof window !== 'undefined' ? window.location.pathname : '/'
   );
+  const [prefillInquiry, setPrefillInquiry] =
+    useState<ContactPrefillPayload | null>(null);
 
   useEffect(() => {
     const handlePopState = () => {
@@ -75,16 +134,18 @@ function MotionAiShell() {
       setMeta('meta[property="og:title"]', t.seo.defaultTitle);
       setMeta('meta[property="og:description"]', t.seo.defaultDescription);
       setMeta('meta[property="og:url"]', canonicalUrl);
-      setMeta('meta[property="og:image"]', '/assets/aistudio/10_2e9863eb.png');
+      setMeta('meta[property="og:image"]', '/images/opt/hero-ecosystem.webp');
       setMeta('meta[name="twitter:title"]', t.seo.defaultTitle);
       setMeta('meta[name="twitter:description"]', t.seo.defaultDescription);
-      setMeta('meta[name="twitter:image"]', '/assets/aistudio/10_2e9863eb.png');
+      setMeta('meta[name="twitter:image"]', '/images/opt/hero-ecosystem.webp');
     }
 
-    logAnalyticsEvent('page_view', {
-      page_path: pathname,
-      page_title: document.title,
-      language,
+    void import('./lib/firebase').then(({ logAnalyticsEvent }) => {
+      logAnalyticsEvent('page_view', {
+        page_path: pathname,
+        page_title: document.title,
+        language,
+      });
     });
   }, [activeApplication, language, pathname, t]);
 
@@ -124,6 +185,18 @@ function MotionAiShell() {
     [navigateToRoute]
   );
 
+  const handleSelectOfferInquiry = useCallback(
+    (payload: { subject: string; message: string }) => {
+      setPrefillInquiry({
+        id: Date.now(),
+        subject: payload.subject,
+        message: payload.message,
+      });
+      navigateToHomeSection('contact');
+    },
+    [navigateToHomeSection]
+  );
+
   return (
     <div className="min-h-screen bg-[#070710] text-slate-100 flex flex-col">
       <Navbar
@@ -133,12 +206,14 @@ function MotionAiShell() {
       />
 
       {activeApplication ? (
-        <ApplicationDetailPage
-          application={activeApplication}
-          onBackHome={() => navigateToHomeSection('applications')}
-          onSelectApp={handleSelectApp}
-          onContactApp={() => navigateToHomeSection('contact')}
-        />
+        <Suspense fallback={<SectionFallback />}>
+          <ApplicationDetailPage
+            application={activeApplication}
+            onBackHome={() => navigateToHomeSection('applications')}
+            onSelectApp={handleSelectApp}
+            onContactApp={() => navigateToHomeSection('contact')}
+          />
+        </Suspense>
       ) : (
         <main className="flex-1">
           <PerfProfiler id="HeroSection">
@@ -151,12 +226,16 @@ function MotionAiShell() {
           <PerfProfiler id="AboutSection">
             <AboutSection />
           </PerfProfiler>
-          <PerfProfiler id="Ecosystem3DSection">
-            <Ecosystem3DSection onSelectApp={handleSelectApp} />
-          </PerfProfiler>
-          <PerfProfiler id="ApplicationShowcaseCarousel">
-            <ApplicationShowcaseCarousel onSelectApp={handleSelectApp} />
-          </PerfProfiler>
+          <ViewportLazySection id="studio-3d" minHeight="540px">
+            <PerfProfiler id="Ecosystem3DSection">
+              <Ecosystem3DSection onSelectApp={handleSelectApp} />
+            </PerfProfiler>
+          </ViewportLazySection>
+          <ViewportLazySection id="showcase" minHeight="520px">
+            <PerfProfiler id="ApplicationShowcaseCarousel">
+              <ApplicationShowcaseCarousel onSelectApp={handleSelectApp} />
+            </PerfProfiler>
+          </ViewportLazySection>
           <PerfProfiler id="ApplicationsSection">
             <ApplicationsSection onSelectApp={handleSelectApp} />
           </PerfProfiler>
@@ -164,16 +243,31 @@ function MotionAiShell() {
           <PerfProfiler id="TechnologySection">
             <TechnologySection />
           </PerfProfiler>
-          <PerfProfiler id="GlobalPerformanceMetricsSection">
-            <GlobalPerformanceMetricsSection onSelectApp={handleSelectApp} />
-          </PerfProfiler>
-          <PartnersSection />
+          <ViewportLazySection id="metrics" minHeight="560px">
+            <PerfProfiler id="GlobalPerformanceMetricsSection">
+              <GlobalPerformanceMetricsSection onSelectApp={handleSelectApp} />
+            </PerfProfiler>
+          </ViewportLazySection>
+          <ViewportLazySection id="olympic-rowing" minHeight="520px">
+            <OlympicRowingSection />
+          </ViewportLazySection>
+          <ViewportLazySection id="moroccan-basketball-db" minHeight="520px">
+            <MoroccanBasketballSection />
+          </ViewportLazySection>
+          <ViewportLazySection id="partners" minHeight="420px">
+            <PartnersSection />
+          </ViewportLazySection>
           <WhyMotionSection />
-          <FounderSection onSelectApp={handleSelectApp} />
+          <ViewportLazySection id="founder" minHeight="480px">
+            <FounderSection onSelectApp={handleSelectApp} />
+          </ViewportLazySection>
+          <ViewportLazySection id="pricing" minHeight="520px">
+            <MonetizationSection onSelectInquiry={handleSelectOfferInquiry} />
+          </ViewportLazySection>
           <PerfProfiler id="FAQSection">
             <FAQSection onContactClick={() => navigateToHomeSection('contact')} />
           </PerfProfiler>
-          <ContactSection />
+          <ContactSection prefillInquiry={prefillInquiry} />
         </main>
       )}
 
@@ -182,9 +276,11 @@ function MotionAiShell() {
         onSelectApp={handleSelectApp}
       />
 
-      <FloatingTelemetryWidget />
-      <MotionTrailingCursor />
-      <DevConsoleOverlay />
+      <Suspense fallback={null}>
+        <FloatingTelemetryWidget />
+        <MotionTrailingCursor />
+        <DevConsoleOverlay />
+      </Suspense>
       <OfflineIndicator />
     </div>
   );

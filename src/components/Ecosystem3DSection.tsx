@@ -1,18 +1,29 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import {
+  Activity,
   ArrowUpRight,
   Box,
   Camera,
+  CheckCircle2,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
+  Crosshair,
   ExternalLink,
   Pause,
   Play,
+  Radio,
   RotateCcw,
   Sparkles,
+  Wifi,
 } from 'lucide-react';
+import {
+  ECOSYSTEM_SENSOR_NODES,
+  EcosystemSensorNode,
+} from '../data/sensorNodes';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getLocalizedApplicationBySlug } from '../i18n/translations';
 import { triggerHaptic } from '../utils/haptics';
@@ -34,6 +45,7 @@ interface Ecosystem3DSectionProps {
 }
 
 type CameraPresetId = 'perspective' | 'top' | 'side';
+type SensorTestState = 'idle' | 'testing' | 'verified';
 
 const CAMERA_PRESETS: Record<
   CameraPresetId,
@@ -44,32 +56,63 @@ const CAMERA_PRESETS: Record<
   side: { pos: [6.8, 1.75, 0.35], target: [0, 1.32, 0] },
 };
 
-const SCENE_TO_APPS: Record<SportSceneId, string[]> = {
-  core: [],
-  rowing: ['rowmotion-ai', 'rowmotion-race'],
-  basketball: ['basketmotion-ai'],
-  sailing: ['sailmotion-ai', 'sailmotion-race'],
-};
+const ORBIT_SPEEDS = [
+  { label: '0.5×', value: 0.45 },
+  { label: '1×', value: 0.9 },
+  { label: '2×', value: 1.9 },
+] as const;
+
+interface BeaconRuntime {
+  slug: string;
+  data: EcosystemSensorNode;
+  root: THREE.Group;
+  orb: THREE.Mesh;
+  ring: THREE.Mesh;
+  halo: THREE.Mesh;
+  stem: THREE.Mesh;
+  pulseRing: THREE.Mesh;
+  hitMesh: THREE.Mesh;
+  pulseProgress: number;
+  pulseActive: boolean;
+}
 
 export const Ecosystem3DSection: React.FC<Ecosystem3DSectionProps> = ({
   onSelectApp,
 }) => {
   const { language, t } = useLanguage();
+  const isFr = language === 'fr';
 
   const mountRef = useRef<HTMLDivElement>(null);
   const [activeScene, setActiveScene] = useState<SportSceneId>('core');
+  const [selectedNodeSlug, setSelectedNodeSlug] = useState<string>('rowmotion-ai');
+  const [hoveredNodeSlug, setHoveredNodeSlug] = useState<string | null>(null);
   const [cameraPreset, setCameraPreset] = useState<CameraPresetId>('perspective');
   const [finishMode, setFinishMode] = useState<FinishMode>('studio');
   const [isPlaying, setIsPlaying] = useState(true);
   const [autoOrbit, setAutoOrbit] = useState(true);
+  const [orbitSpeedIdx, setOrbitSpeedIdx] = useState<number>(1);
   const [controlsOpen, setControlsOpen] = useState(true);
+  const [inspectorOpen, setInspectorOpen] = useState(true);
   const [webglError, setWebglError] = useState(false);
 
-  // Refs consumed by the isolated Three.js loop so UI state never recreates WebGL
+  // Live telemetry & diagnostic test state per sensor node
+  const [sampleTick, setSampleTick] = useState(0);
+  const [testStates, setTestStates] = useState<Record<string, SensorTestState>>({});
+  const [lastPingMs, setLastPingMs] = useState<Record<string, number>>({});
+  const testTimersRef = useRef<number[]>([]);
+
+  // Refs consumed by the isolated Three.js render loop
   const activeSceneRef = useRef<SportSceneId>(activeScene);
+  const selectedNodeSlugRef = useRef<string>(selectedNodeSlug);
   const finishModeRef = useRef<FinishMode>(finishMode);
   const isPlayingRef = useRef<boolean>(isPlaying);
   const autoOrbitRef = useRef<boolean>(autoOrbit);
+  const orbitSpeedRef = useRef<number>(ORBIT_SPEEDS[orbitSpeedIdx].value);
+  const pulseImpulseRef = useRef<number>(0);
+  const nodePulseRequestRef = useRef<string | null>(null);
+  const rotateDeltaRef = useRef<number>(0);
+  const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
+  const controlsRef = useRef<OrbitControls | null>(null);
   const presetGoalRef = useRef<{
     active: boolean;
     pos: THREE.Vector3;
@@ -79,11 +122,14 @@ export const Ecosystem3DSection: React.FC<Ecosystem3DSectionProps> = ({
     pos: new THREE.Vector3(...CAMERA_PRESETS.perspective.pos),
     target: new THREE.Vector3(...CAMERA_PRESETS.perspective.target),
   });
-  const pulseImpulseRef = useRef<number>(0);
 
   useEffect(() => {
     activeSceneRef.current = activeScene;
   }, [activeScene]);
+
+  useEffect(() => {
+    selectedNodeSlugRef.current = selectedNodeSlug;
+  }, [selectedNodeSlug]);
 
   useEffect(() => {
     finishModeRef.current = finishMode;
@@ -97,13 +143,112 @@ export const Ecosystem3DSection: React.FC<Ecosystem3DSectionProps> = ({
     autoOrbitRef.current = autoOrbit;
   }, [autoOrbit]);
 
-  const applyCameraPreset = (presetId: CameraPresetId) => {
+  useEffect(() => {
+    orbitSpeedRef.current = ORBIT_SPEEDS[orbitSpeedIdx].value;
+  }, [orbitSpeedIdx]);
+
+  // Clear pending diagnostic timeouts on unmount
+  useEffect(() => {
+    return () => {
+      testTimersRef.current.forEach((id) => window.clearTimeout(id));
+      testTimersRef.current = [];
+    };
+  }, []);
+
+  // Periodic telemetry stream ticker for live sparkline & sensor metrics
+  useEffect(() => {
+    if (!isPlaying) return;
+    const interval = window.setInterval(() => {
+      setSampleTick((prev) => prev + 1);
+    }, 650);
+    return () => window.clearInterval(interval);
+  }, [isPlaying]);
+
+  const activeNode = useMemo(
+    () =>
+      ECOSYSTEM_SENSOR_NODES.find((n) => n.slug === selectedNodeSlug) ??
+      ECOSYSTEM_SENSOR_NODES[0],
+    [selectedNodeSlug]
+  );
+
+  const activeApp = useMemo(
+    () => getLocalizedApplicationBySlug(activeNode.slug, language),
+    [activeNode.slug, language]
+  );
+
+  const applyCameraPreset = useCallback((presetId: CameraPresetId) => {
     setCameraPreset(presetId);
     const p = CAMERA_PRESETS[presetId];
     presetGoalRef.current.pos.set(p.pos[0], p.pos[1], p.pos[2]);
     presetGoalRef.current.target.set(p.target[0], p.target[1], p.target[2]);
     presetGoalRef.current.active = true;
-  };
+  }, []);
+
+  const focusCameraOnNode = useCallback(
+    (node: EcosystemSensorNode, sceneOverride?: SportSceneId) => {
+      const targetScene = sceneOverride ?? activeSceneRef.current;
+      const isCore = targetScene === 'core';
+      const anchor = isCore ? node.corePosition : node.sportPosition;
+      const camPos = isCore ? node.coreCameraPos : node.sportCameraPos;
+      presetGoalRef.current.pos.set(camPos[0], camPos[1], camPos[2]);
+      presetGoalRef.current.target.set(anchor[0] * 0.45, anchor[1] * 0.85, anchor[2] * 0.45);
+      presetGoalRef.current.active = true;
+    },
+    []
+  );
+
+  const triggerRotateStep = useCallback((angleRad: number) => {
+    triggerHaptic('soft');
+    setAutoOrbit(false);
+    rotateDeltaRef.current += angleRad;
+  }, []);
+
+  const handleSelectSensorNode = useCallback(
+    (node: EcosystemSensorNode, options?: { switchScene?: boolean; focus?: boolean; pulse?: boolean }) => {
+      triggerHaptic('select');
+      setSelectedNodeSlug(node.slug);
+      setInspectorOpen(true);
+
+      let nextScene = activeSceneRef.current;
+      if (options?.switchScene && nextScene !== 'core' && nextScene !== node.sportScene) {
+        nextScene = node.sportScene;
+        setActiveScene(nextScene);
+      }
+
+      if (options?.focus !== false) {
+        setAutoOrbit(false);
+        focusCameraOnNode(node, nextScene);
+      }
+      if (options?.pulse !== false) {
+        nodePulseRequestRef.current = node.slug;
+      }
+    },
+    [focusCameraOnNode]
+  );
+
+  const handleTestSensor = useCallback(
+    (node: EcosystemSensorNode) => {
+      triggerHaptic('tap');
+      setSelectedNodeSlug(node.slug);
+      setInspectorOpen(true);
+      setTestStates((prev) => ({ ...prev, [node.slug]: 'testing' }));
+      nodePulseRequestRef.current = node.slug;
+      pulseImpulseRef.current = 0.8;
+
+      const timerId = window.setTimeout(() => {
+        const latencyMetric = node.metrics.find((m) => m.id === 'latency');
+        const measured = Math.max(
+          8,
+          Math.round((latencyMetric?.base ?? 18) + (Math.random() - 0.5) * 6)
+        );
+        setLastPingMs((prev) => ({ ...prev, [node.slug]: measured }));
+        setTestStates((prev) => ({ ...prev, [node.slug]: 'verified' }));
+        triggerHaptic('success');
+      }, 850);
+      testTimersRef.current.push(timerId);
+    },
+    []
+  );
 
   useEffect(() => {
     const container = mountRef.current;
@@ -137,7 +282,7 @@ export const Ecosystem3DSection: React.FC<Ecosystem3DSectionProps> = ({
     );
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
+    renderer.toneMappingExposure = 1.14;
     renderer.shadowMap.enabled = !isSoftwareGl;
     if (!isSoftwareGl) {
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -153,32 +298,34 @@ export const Ecosystem3DSection: React.FC<Ecosystem3DSectionProps> = ({
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x070710);
-    scene.fog = new THREE.FogExp2(0x070710, 0.042);
+    scene.fog = new THREE.FogExp2(0x070710, 0.04);
 
     const { envTexture, dispose: disposeEnv } = createStudioEnvironment(renderer);
     scene.environment = envTexture;
 
     const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
     camera.position.set(...CAMERA_PRESETS.perspective.pos);
+    cameraRef.current = camera;
 
     const controls = new OrbitControls(camera, canvas);
     controls.target.set(...CAMERA_PRESETS.perspective.target);
     controls.enableDamping = !isSoftwareGl;
     controls.dampingFactor = 0.07;
     controls.enablePan = false;
-    controls.minDistance = 3.2;
+    controls.minDistance = 2.8;
     controls.maxDistance = 10.5;
-    controls.minPolarAngle = 0.2;
-    controls.maxPolarAngle = Math.PI / 2 - 0.06;
-    controls.autoRotateSpeed = 0.9;
+    controls.minPolarAngle = 0.18;
+    controls.maxPolarAngle = Math.PI / 2 - 0.05;
+    controls.autoRotateSpeed = orbitSpeedRef.current;
     controls.update();
+    controlsRef.current = controls;
 
     const cancelCameraFlight = () => {
       presetGoalRef.current.active = false;
     };
     controls.addEventListener('start', cancelCameraFlight);
 
-    // 3-point warm/cool studio lighting + hemisphere + cyan/purple accents
+    // 3-point studio lighting + cyan/purple rims
     const hemiLight = new THREE.HemisphereLight(0x9ec5ff, 0x090a14, 0.55);
     scene.add(hemiLight);
 
@@ -215,6 +362,111 @@ export const Ecosystem3DSection: React.FC<Ecosystem3DSectionProps> = ({
     }
     scene.add(gridHelper);
 
+    // --- 5 Composite Interactive 3D Sensor Beacons ---
+    const sensorLayer = new THREE.Group();
+    sensorLayer.name = 'sensor-nodes-layer';
+    scene.add(sensorLayer);
+
+    const orbGeo = new THREE.SphereGeometry(0.11, 18, 18);
+    const ringGeo = new THREE.TorusGeometry(0.19, 0.016, 10, 32);
+    const haloGeo = new THREE.SphereGeometry(0.22, 16, 16);
+    const stemGeo = new THREE.CylinderGeometry(0.012, 0.02, 1, 8);
+    const pulseGeo = new THREE.RingGeometry(0.16, 0.23, 36);
+    const hitGeo = new THREE.SphereGeometry(0.36, 10, 10);
+    const hitMat = new THREE.MeshBasicMaterial({
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+    });
+
+    const beacons: BeaconRuntime[] = ECOSYSTEM_SENSOR_NODES.map((node) => {
+      const root = new THREE.Group();
+      root.userData = { sensorSlug: node.slug };
+
+      const orbMat = new THREE.MeshStandardMaterial({
+        color: node.colorInt,
+        emissive: node.colorInt,
+        emissiveIntensity: 1.1,
+        roughness: 0.15,
+        metalness: 0.4,
+      });
+      const orb = new THREE.Mesh(orbGeo, orbMat);
+      orb.userData = { sensorSlug: node.slug };
+      root.add(orb);
+
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: node.colorInt,
+        transparent: true,
+        opacity: 0.85,
+      });
+      const ring = new THREE.Mesh(ringGeo, ringMat);
+      ring.rotation.x = Math.PI / 2.6;
+      root.add(ring);
+
+      const haloMat = new THREE.MeshBasicMaterial({
+        color: node.colorInt,
+        transparent: true,
+        opacity: 0.16,
+        depthWrite: false,
+      });
+      const halo = new THREE.Mesh(haloGeo, haloMat);
+      root.add(halo);
+
+      const stemMat = new THREE.MeshBasicMaterial({
+        color: node.colorInt,
+        transparent: true,
+        opacity: 0.32,
+      });
+      const stem = new THREE.Mesh(stemGeo, stemMat);
+      root.add(stem);
+
+      const pulseMat = new THREE.MeshBasicMaterial({
+        color: node.colorInt,
+        transparent: true,
+        opacity: 0,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      });
+      const pulseRing = new THREE.Mesh(pulseGeo, pulseMat);
+      pulseRing.rotation.x = -Math.PI / 2;
+      root.add(pulseRing);
+
+      const hitMesh = new THREE.Mesh(hitGeo, hitMat);
+      hitMesh.userData = { sensorSlug: node.slug };
+      root.add(hitMesh);
+
+      sensorLayer.add(root);
+
+      return {
+        slug: node.slug,
+        data: node,
+        root,
+        orb,
+        ring,
+        halo,
+        stem,
+        pulseRing,
+        hitMesh,
+        pulseProgress: 0,
+        pulseActive: false,
+      };
+    });
+
+    const hitTargets = beacons.map((b) => b.hitMesh);
+
+    const syncBeaconAnchors = (sceneId: SportSceneId) => {
+      beacons.forEach((b) => {
+        const visible = sceneId === 'core' || b.data.sportScene === sceneId;
+        b.root.visible = visible;
+        const pos = sceneId === 'core' ? b.data.corePosition : b.data.sportPosition;
+        b.root.position.set(pos[0], pos[1], pos[2]);
+        // Anchor vertical stem down toward plinth plane
+        const stemHeight = Math.max(0.2, pos[1] - 0.04);
+        b.stem.scale.set(1, stemHeight, 1);
+        b.stem.position.y = -stemHeight / 2;
+      });
+    };
+
     // Active procedural assembly
     let currentAssembly: SceneAssembly | null = null;
     let mountedId: SportSceneId | null = null;
@@ -232,39 +484,91 @@ export const Ecosystem3DSection: React.FC<Ecosystem3DSectionProps> = ({
       currentAssembly = next;
       mountedId = id;
       mountedWireframe = finishModeRef.current;
+      syncBeaconAnchors(id);
     };
 
     mountSceneAssembly(activeSceneRef.current);
 
-    // Interactive Raycaster on model tap/click
+    // Interactive Raycaster for 3D Sensor Nodes + Model tap pulse
     const raycaster = new THREE.Raycaster();
     const pointerNdc = new THREE.Vector2();
     let downX = 0;
     let downY = 0;
+    let hoveredSlugLocal: string | null = null;
+
+    const updatePointerNdc = (e: PointerEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    };
+
+    const pickSensorNode = (): string | null => {
+      const visibleHits = hitTargets.filter((mesh) => mesh.parent?.visible);
+      const hits = raycaster.intersectObjects(visibleHits, false);
+      if (hits.length === 0) return null;
+      const slug = hits[0].object.userData?.sensorSlug;
+      return typeof slug === 'string' ? slug : null;
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      updatePointerNdc(e);
+      raycaster.setFromCamera(pointerNdc, camera);
+      const slug = pickSensorNode();
+      if (slug !== hoveredSlugLocal) {
+        hoveredSlugLocal = slug;
+        canvas.style.cursor = slug ? 'pointer' : 'grab';
+        setHoveredNodeSlug(slug);
+      }
+    };
 
     const onPointerDown = (e: PointerEvent) => {
       downX = e.clientX;
       downY = e.clientY;
     };
+
     const onPointerUp = (e: PointerEvent) => {
       const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
       if (moved > 6 || !currentAssembly) return;
-      const rect = canvas.getBoundingClientRect();
-      pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      updatePointerNdc(e);
       raycaster.setFromCamera(pointerNdc, camera);
+
+      const hitSlug = pickSensorNode();
+      if (hitSlug) {
+        const node = ECOSYSTEM_SENSOR_NODES.find((n) => n.slug === hitSlug);
+        if (node) {
+          setSelectedNodeSlug(hitSlug);
+          setInspectorOpen(true);
+          nodePulseRequestRef.current = hitSlug;
+          setAutoOrbit(false);
+          const isCore = activeSceneRef.current === 'core';
+          const anchor = isCore ? node.corePosition : node.sportPosition;
+          const camPos = isCore ? node.coreCameraPos : node.sportCameraPos;
+          presetGoalRef.current.pos.set(camPos[0], camPos[1], camPos[2]);
+          presetGoalRef.current.target.set(
+            anchor[0] * 0.45,
+            anchor[1] * 0.85,
+            anchor[2] * 0.45
+          );
+          presetGoalRef.current.active = true;
+          triggerHaptic('select');
+          return;
+        }
+      }
+
       const hits = raycaster.intersectObjects(currentAssembly.group.children, true);
       if (hits.length > 0) {
         pulseImpulseRef.current = 1.0;
         triggerHaptic('tap');
       }
     };
+
+    canvas.addEventListener('pointermove', onPointerMove);
     canvas.addEventListener('pointerdown', onPointerDown);
     canvas.addEventListener('pointerup', onPointerUp);
 
     const resize = () => {
       const w = container.clientWidth || 800;
-      const h = container.clientHeight || 520;
+      const h = container.clientHeight || 560;
       camera.aspect = w / Math.max(1, h);
       camera.updateProjectionMatrix();
       renderer.setSize(w, h, false);
@@ -290,6 +594,8 @@ export const Ecosystem3DSection: React.FC<Ecosystem3DSectionProps> = ({
     let cancelSoftLoop: (() => void) | null = null;
     const clock = new THREE.Clock();
     let simElapsed = 0;
+    const offsetVec = new THREE.Vector3();
+    const spherical = new THREE.Spherical();
 
     const renderTick = () => {
       if (disposed) return;
@@ -298,7 +604,7 @@ export const Ecosystem3DSection: React.FC<Ecosystem3DSectionProps> = ({
 
       if (mountedId !== activeSceneRef.current) {
         mountSceneAssembly(activeSceneRef.current);
-        pulseImpulseRef.current = 0.6;
+        pulseImpulseRef.current = 0.5;
       }
 
       if (currentAssembly && mountedWireframe !== finishModeRef.current) {
@@ -310,6 +616,30 @@ export const Ecosystem3DSection: React.FC<Ecosystem3DSectionProps> = ({
         simElapsed += dt;
       }
 
+      // Consume pending pulse request from UI or raycast
+      if (nodePulseRequestRef.current) {
+        const target = beacons.find((b) => b.slug === nodePulseRequestRef.current);
+        if (target) {
+          target.pulseActive = true;
+          target.pulseProgress = 0;
+        }
+        nodePulseRequestRef.current = null;
+      }
+
+      // Consume incremental rotate left/right button step
+      if (Math.abs(rotateDeltaRef.current) > 0.0005) {
+        const step = rotateDeltaRef.current;
+        rotateDeltaRef.current = 0;
+        offsetVec.copy(camera.position).sub(controls.target);
+        spherical.setFromVector3(offsetVec);
+        spherical.theta += step;
+        offsetVec.setFromSpherical(spherical);
+        presetGoalRef.current.pos.copy(controls.target).add(offsetVec);
+        presetGoalRef.current.target.copy(controls.target);
+        presetGoalRef.current.active = true;
+      }
+
+      // Animate active sport model
       if (currentAssembly) {
         currentAssembly.update(simElapsed, dt);
         if (pulseImpulseRef.current > 0.001) {
@@ -319,14 +649,60 @@ export const Ecosystem3DSection: React.FC<Ecosystem3DSectionProps> = ({
             6,
             dt
           );
-          const s = 1 + Math.sin(pulseImpulseRef.current * Math.PI) * 0.05;
+          const s = 1 + Math.sin(pulseImpulseRef.current * Math.PI) * 0.045;
           currentAssembly.group.scale.setScalar(s);
         } else {
           currentAssembly.group.scale.setScalar(1);
         }
       }
 
-      // Smoothly damped camera preset flight
+      // Animate 3D sensor beacons & expanding diagnostic sonar pulse rings
+      beacons.forEach((b, idx) => {
+        if (!b.root.visible) return;
+        const isSelected = b.slug === selectedNodeSlugRef.current;
+        const isHovered = b.slug === hoveredSlugLocal;
+        const targetScale = isSelected ? 1.32 : isHovered ? 1.18 : 1.0;
+
+        b.orb.scale.x = THREE.MathUtils.damp(b.orb.scale.x, targetScale, 8, dt);
+        b.orb.scale.y = b.orb.scale.x;
+        b.orb.scale.z = b.orb.scale.x;
+
+        const baseAnchor =
+          activeSceneRef.current === 'core'
+            ? b.data.corePosition
+            : b.data.sportPosition;
+        const bob = prefersReduced ? 0 : Math.sin(simElapsed * 2.1 + idx * 1.2) * 0.055;
+        b.root.position.y = baseAnchor[1] + bob;
+
+        b.ring.rotation.z = simElapsed * (isSelected ? 1.9 : 0.9) + idx;
+        b.ring.rotation.x = Math.PI / 2.6 + Math.sin(simElapsed * 1.3 + idx) * 0.16;
+
+        const haloMat = b.halo.material as THREE.MeshBasicMaterial;
+        haloMat.opacity = isSelected
+          ? 0.28 + Math.sin(simElapsed * 4.2) * 0.08
+          : isHovered
+            ? 0.24
+            : 0.12;
+        b.halo.scale.setScalar(isSelected ? 1.35 : isHovered ? 1.2 : 1.0);
+
+        const pulseMat = b.pulseRing.material as THREE.MeshBasicMaterial;
+        if (b.pulseActive) {
+          b.pulseProgress += dt * 1.25;
+          if (b.pulseProgress >= 1) {
+            b.pulseActive = false;
+            b.pulseProgress = 0;
+            pulseMat.opacity = 0;
+          } else {
+            const eased = 1 - Math.pow(1 - b.pulseProgress, 3);
+            b.pulseRing.scale.setScalar(1 + eased * 4.2);
+            pulseMat.opacity = (1 - eased) * 0.9;
+          }
+        } else {
+          pulseMat.opacity = 0;
+        }
+      });
+
+      // Smoothly damped camera preset / node-focus flight
       if (presetGoalRef.current.active) {
         camera.position.x = THREE.MathUtils.damp(
           camera.position.x,
@@ -373,7 +749,9 @@ export const Ecosystem3DSection: React.FC<Ecosystem3DSectionProps> = ({
         }
       }
 
-      controls.autoRotate = !prefersReduced && autoOrbitRef.current && isPlayingRef.current;
+      controls.autoRotateSpeed = orbitSpeedRef.current;
+      controls.autoRotate =
+        !prefersReduced && autoOrbitRef.current && isPlayingRef.current;
       controls.update();
 
       if (!contextLost) {
@@ -401,6 +779,7 @@ export const Ecosystem3DSection: React.FC<Ecosystem3DSectionProps> = ({
       if (cancelSoftLoop) cancelSoftLoop();
       controls.removeEventListener('start', cancelCameraFlight);
       controls.dispose();
+      canvas.removeEventListener('pointermove', onPointerMove);
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('pointerup', onPointerUp);
       canvas.removeEventListener('webglcontextlost', onContextLost);
@@ -409,15 +788,13 @@ export const Ecosystem3DSection: React.FC<Ecosystem3DSectionProps> = ({
       disposeSceneObject(scene);
       disposeEnv();
       renderer.dispose();
+      cameraRef.current = null;
+      controlsRef.current = null;
       if (canvas.parentNode === container) {
         container.removeChild(canvas);
       }
     };
   }, []);
-
-  const linkedApps = SCENE_TO_APPS[activeScene]
-    .map((slug) => getLocalizedApplicationBySlug(slug, language))
-    .filter((app): app is NonNullable<typeof app> => Boolean(app));
 
   const sceneTabs: { id: SportSceneId; label: string }[] = [
     { id: 'core', label: t.studio3d.scenes.core.tab },
@@ -427,6 +804,49 @@ export const Ecosystem3DSection: React.FC<Ecosystem3DSectionProps> = ({
   ];
 
   const activeCopy = t.studio3d.scenes[activeScene];
+  const nodeTestState: SensorTestState = testStates[activeNode.slug] ?? 'idle';
+
+  // Deterministic live telemetry values with subtle realistic jitter
+  const liveMetrics = useMemo(() => {
+    return activeNode.metrics.map((metric, idx) => {
+      const wave = Math.sin(sampleTick * 0.85 + idx * 1.45 + activeNode.nodeId.charCodeAt(7));
+      const raw =
+        metric.variance > 0
+          ? metric.base + wave * metric.variance
+          : metric.base;
+      const decimals = metric.decimals ?? 0;
+      const formatted =
+        metric.id === 'latency' && lastPingMs[activeNode.slug]
+          ? String(lastPingMs[activeNode.slug])
+          : raw.toFixed(decimals);
+      return {
+        ...metric,
+        value: formatted,
+      };
+    });
+  }, [activeNode, lastPingMs, sampleTick]);
+
+  // Smooth SVG sparkline points representing live sensor signal stream
+  const sparklinePoints = useMemo(() => {
+    const pts: string[] = [];
+    const total = 22;
+    const seed = activeNode.nodeId.charCodeAt(7);
+    for (let i = 0; i < total; i++) {
+      const x = (i / (total - 1)) * 220;
+      const phase = (sampleTick + i) * 0.65 + seed;
+      const amp = nodeTestState === 'testing' ? 14 : 9;
+      const y =
+        20 -
+        Math.sin(phase) * amp -
+        Math.cos(phase * 0.45) * 4;
+      pts.push(`${x.toFixed(1)},${Math.max(3, Math.min(37, y)).toFixed(1)}`);
+    }
+    return pts.join(' ');
+  }, [activeNode.nodeId, nodeTestState, sampleTick]);
+
+  const hoveredNode = hoveredNodeSlug
+    ? ECOSYSTEM_SENSOR_NODES.find((n) => n.slug === hoveredNodeSlug)
+    : null;
 
   return (
     <section
@@ -436,7 +856,7 @@ export const Ecosystem3DSection: React.FC<Ecosystem3DSectionProps> = ({
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Heading */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-6">
           <div>
             <p className="text-xs font-medium tracking-[0.2em] uppercase text-[#24D9FF] mb-3">
               {t.studio3d.eyebrow}
@@ -445,7 +865,9 @@ export const Ecosystem3DSection: React.FC<Ecosystem3DSectionProps> = ({
               {t.studio3d.title}
             </h2>
             <p className="mt-3 text-sm sm:text-base text-slate-400 max-w-2xl">
-              {t.studio3d.subtitle}
+              {isFr
+                ? 'Faites pivoter la scène 3D, cliquez sur un nœud capteur lumineux et testez la télémétrie en direct pour chacune des 5 applications MOTION AI.'
+                : 'Rotate the 3D scene, click any glowing sensor beacon, and run live telemetry diagnostics across all 5 MOTION AI applications.'}
             </p>
           </div>
 
@@ -459,6 +881,12 @@ export const Ecosystem3DSection: React.FC<Ecosystem3DSectionProps> = ({
                   onClick={() => {
                     triggerHaptic('select');
                     setActiveScene(tab.id);
+                    if (tab.id !== 'core') {
+                      const matchingNode = ECOSYSTEM_SENSOR_NODES.find(
+                        (n) => n.sportScene === tab.id
+                      );
+                      if (matchingNode) setSelectedNodeSlug(matchingNode.slug);
+                    }
                   }}
                   className={`px-4 py-2 text-xs font-semibold uppercase tracking-wider rounded-lg border transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#24D9FF] ${
                     active
@@ -473,8 +901,55 @@ export const Ecosystem3DSection: React.FC<Ecosystem3DSectionProps> = ({
           </div>
         </div>
 
-        {/* Full Interactive 3D Viewport Stage (Zero center occlusion, solid HUD surfaces) */}
-        <div className="relative h-[500px] sm:h-[580px] rounded-2xl border border-white/12 bg-[#070710] overflow-hidden shadow-[0_24px_80px_-24px_rgba(36,217,255,0.18)]">
+        {/* 5-App Live Sensor Node Quick-Select Strip */}
+        <div
+          role="tablist"
+          aria-label={isFr ? 'Nœuds capteurs des 5 applications' : '5-app sensor nodes'}
+          className="flex items-center gap-2 overflow-x-auto pb-3 mb-4"
+        >
+          {ECOSYSTEM_SENSOR_NODES.map((node) => {
+            const active = selectedNodeSlug === node.slug;
+            const state = testStates[node.slug] ?? 'idle';
+            return (
+              <button
+                key={node.slug}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() =>
+                  handleSelectSensorNode(node, { switchScene: true, focus: true, pulse: true })
+                }
+                className={`shrink-0 inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl border text-left transition-colors cursor-pointer whitespace-nowrap ${
+                  active
+                    ? 'bg-[#0D0E1B] text-white'
+                    : 'bg-[#0A0B16] border-white/10 text-slate-300 hover:border-white/25 hover:text-white'
+                }`}
+                style={active ? { borderColor: `${node.accentHex}88` } : undefined}
+              >
+                <span
+                  aria-hidden="true"
+                  className="w-2 h-2 rounded-full shrink-0"
+                  style={{
+                    backgroundColor: state === 'verified' ? '#10B981' : node.accentHex,
+                  }}
+                />
+                <span className="font-mono text-[11px] text-slate-400">
+                  {node.nodeId}
+                </span>
+                <span className="text-xs font-semibold">{node.appName}</span>
+                {state === 'verified' && (
+                  <CheckCircle2
+                    className="w-3.5 h-3.5 text-emerald-400 shrink-0"
+                    aria-label="Verified"
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Interactive 3D Viewport Stage */}
+        <div className="relative h-[560px] sm:h-[620px] rounded-2xl border border-white/12 bg-[#070710] overflow-hidden shadow-[0_24px_80px_-24px_rgba(36,217,255,0.18)]">
           {/* Isolated WebGL Mount */}
           {webglError ? (
             <div className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center bg-[#0B0C18]">
@@ -493,55 +968,225 @@ export const Ecosystem3DSection: React.FC<Ecosystem3DSectionProps> = ({
             />
           )}
 
-          {/* Top-Left Compact Info Chip (Solid fill, NO backdrop-blur over WebGL) */}
-          <div className="pointer-events-none absolute top-4 left-4 right-4 sm:right-auto sm:max-w-sm z-10">
-            <div className="pointer-events-auto rounded-xl border border-white/15 bg-[#0B0C18]/94 p-4">
-              <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#24D9FF]">
+          {/* Top-Left Scene Info Chip */}
+          <div className="pointer-events-none hidden sm:block absolute top-4 left-4 max-w-xs z-10">
+            <div className="pointer-events-auto rounded-xl border border-white/15 bg-[#0B0C18]/94 p-3.5">
+              <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#24D9FF]">
                 {activeCopy.kicker}
               </p>
-              <h3 className="font-display text-2xl font-bold uppercase tracking-tight text-white mt-0.5">
+              <h3 className="font-display text-xl font-bold uppercase tracking-tight text-white mt-0.5">
                 {activeCopy.title}
               </h3>
-              <p className="mt-1.5 text-xs text-slate-300 leading-relaxed">
-                {activeCopy.description}
+              <p className="mt-1 text-xs text-slate-300 leading-relaxed">
+                {hoveredNode
+                  ? `${isFr ? 'Capteur détecté' : 'Sensor hovered'}: ${hoveredNode.appName} (${hoveredNode.nodeId})`
+                  : isFr
+                    ? 'Cliquez sur une balise lumineuse 3D pour inspecter le capteur.'
+                    : 'Click any glowing 3D beacon to inspect its sensor node.'}
               </p>
+            </div>
+          </div>
 
-              {linkedApps.length > 0 && (
-                <div className="mt-3 pt-3 border-t border-white/10 flex flex-wrap items-center gap-2">
-                  {linkedApps.map((app) => (
-                    <div key={app.id} className="inline-flex items-center gap-1.5">
+          {/* Right-Side Live Sensor Node Inspector Panel (Solid dark surface, zero backdrop-blur) */}
+          <div className="pointer-events-none absolute top-3 right-3 sm:top-4 sm:right-4 z-10 w-[calc(100%-24px)] sm:w-[292px]">
+            <div className="pointer-events-auto rounded-xl border border-white/15 bg-[#0B0C18]/96 shadow-2xl overflow-hidden">
+              <div className="px-3.5 py-2.5 border-b border-white/10 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Radio
+                    className="w-3.5 h-3.5 shrink-0"
+                    style={{ color: activeNode.accentHex }}
+                    aria-hidden="true"
+                  />
+                  <span className="font-mono text-[11px] font-semibold text-white truncate">
+                    {activeNode.nodeId} · {activeNode.appName}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setInspectorOpen((prev) => !prev)}
+                  aria-label={inspectorOpen ? 'Collapse inspector' : 'Expand inspector'}
+                  className="text-slate-400 hover:text-white cursor-pointer p-0.5"
+                >
+                  {inspectorOpen ? (
+                    <ChevronUp className="w-4 h-4" />
+                  ) : (
+                    <ChevronDown className="w-4 h-4" />
+                  )}
+                </button>
+              </div>
+
+              {inspectorOpen && (
+                <div className="p-3.5 space-y-3">
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-xs font-semibold text-white">
+                        {isFr ? activeNode.sensorTitleFr : activeNode.sensorTitleEn}
+                      </p>
+                      <span
+                        className={`text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded border ${
+                          nodeTestState === 'verified'
+                            ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+                            : nodeTestState === 'testing'
+                              ? 'border-amber-500/40 bg-amber-500/15 text-amber-300'
+                              : 'border-white/15 bg-white/5 text-slate-300'
+                        }`}
+                      >
+                        {nodeTestState === 'verified'
+                          ? isFr
+                            ? 'Vérifié'
+                            : 'Verified'
+                          : nodeTestState === 'testing'
+                            ? isFr
+                              ? 'Test…'
+                              : 'Testing…'
+                            : isFr
+                              ? 'Actif'
+                              : 'Live'}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-400 mt-1">
+                      {isFr ? activeNode.placementFr : activeNode.placementEn}
+                    </p>
+                    <p className="text-[10px] font-mono text-slate-400 mt-1 flex items-center gap-1.5">
+                      <Wifi className="w-3 h-3 text-[#24D9FF]" aria-hidden="true" />
+                      <span>
+                        {activeNode.protocol} · {activeNode.sampleRateHz} Hz
+                      </span>
+                    </p>
+                  </div>
+
+                  {/* Live 4-Metric Readout Grid */}
+                  <div className="grid grid-cols-2 gap-2">
+                    {liveMetrics.map((m) => (
+                      <div
+                        key={m.id}
+                        className="rounded-lg border border-white/10 bg-[#070710] px-2.5 py-2"
+                      >
+                        <p className="text-[10px] uppercase tracking-wider text-slate-400 truncate">
+                          {isFr ? m.labelFr : m.labelEn}
+                        </p>
+                        <p
+                          className="font-mono text-sm font-semibold tabular-nums mt-0.5 text-white"
+                          style={
+                            m.id === 'latency'
+                              ? { color: activeNode.accentHex }
+                              : undefined
+                          }
+                        >
+                          {m.value}
+                          {m.unit && (
+                            <span className="text-[10px] text-slate-400 ml-0.5">
+                              {m.unit}
+                            </span>
+                          )}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Live Signal Sparkline */}
+                  <div className="rounded-lg border border-white/10 bg-[#070710] p-2">
+                    <div className="flex items-center justify-between text-[10px] font-mono text-slate-400 mb-1">
+                      <span className="inline-flex items-center gap-1">
+                        <Activity
+                          className="w-3 h-3"
+                          style={{ color: activeNode.accentHex }}
+                          aria-hidden="true"
+                        />
+                        {isFr ? 'Signal simulé' : 'Simulated stream'}
+                      </span>
+                      <span>
+                        {nodeTestState === 'verified' && lastPingMs[activeNode.slug]
+                          ? `${lastPingMs[activeNode.slug]} ms OK`
+                          : `${activeNode.sampleRateHz} Hz`}
+                      </span>
+                    </div>
+                    <svg
+                      viewBox="0 0 220 40"
+                      className="w-full h-9 overflow-visible"
+                      aria-hidden="true"
+                    >
+                      <line
+                        x1="0"
+                        y1="20"
+                        x2="220"
+                        y2="20"
+                        stroke="rgba(255,255,255,0.08)"
+                        strokeDasharray="3 3"
+                      />
+                      <polyline
+                        fill="none"
+                        stroke={activeNode.accentHex}
+                        strokeWidth="2"
+                        strokeLinejoin="round"
+                        strokeLinecap="round"
+                        points={sparklinePoints}
+                      />
+                    </svg>
+                  </div>
+
+                  {/* Primary Sensor Actions */}
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      disabled={nodeTestState === 'testing'}
+                      onClick={() => handleTestSensor(activeNode)}
+                      className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-[11px] font-semibold uppercase tracking-wider bg-[#24D9FF] text-[#070710] hover:bg-[#4ee0ff] disabled:opacity-70 transition-colors cursor-pointer"
+                    >
+                      <Radio className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>
+                        {nodeTestState === 'testing'
+                          ? isFr
+                            ? 'Ping…'
+                            : 'Pinging…'
+                          : isFr
+                            ? 'Tester'
+                            : 'Test Node'}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleSelectSensorNode(activeNode, {
+                          focus: true,
+                          pulse: true,
+                        })
+                      }
+                      className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-[11px] font-medium uppercase tracking-wider border border-white/15 bg-[#121426] text-slate-200 hover:text-white hover:border-white/30 transition-colors cursor-pointer"
+                    >
+                      <Crosshair className="w-3.5 h-3.5 text-[#24D9FF]" aria-hidden="true" />
+                      <span>{isFr ? 'Centrer' : 'Focus'}</span>
+                    </button>
+                  </div>
+
+                  {activeApp && (
+                    <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
                       <button
                         type="button"
-                        onClick={() => onSelectApp(app.slug)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-white rounded-md border border-white/15 bg-[#121426] hover:border-[#24D9FF]/60 transition-colors cursor-pointer"
+                        onClick={() => onSelectApp(activeApp.slug)}
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-white hover:text-[#24D9FF] transition-colors cursor-pointer"
                       >
-                        <span>{app.name}</span>
-                        <ArrowUpRight className="w-3 h-3 text-[#24D9FF]" />
+                        <span>{isFr ? 'Fiche app' : 'Open detail'}</span>
+                        <ArrowUpRight className="w-3.5 h-3.5 text-[#24D9FF]" />
                       </button>
                       <a
-                        href={app.liveUrl}
+                        href={activeApp.liveUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        aria-label={`${app.name} live app`}
-                        className="inline-flex items-center justify-center w-7 h-7 rounded-md border border-white/12 bg-[#070710] text-slate-300 hover:text-white hover:border-white/30 transition-colors"
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-300 hover:text-white transition-colors"
                       >
+                        <span>{isFr ? 'Ouvrir live' : 'Live app'}</span>
                         <ExternalLink className="w-3 h-3" />
                       </a>
                     </div>
-                  ))}
+                  )}
                 </div>
               )}
             </div>
           </div>
 
-          {/* Top-Right Compact Interaction Hint (Solid dark surface, no blur) */}
-          <div className="pointer-events-none hidden md:block absolute top-4 right-4 z-10">
-            <div className="rounded-lg border border-white/12 bg-[#0B0C18]/92 px-3 py-1.5 text-[11px] text-slate-300">
-              {t.studio3d.orbitHint}
-            </div>
-          </div>
-
-          {/* Collapsible Bottom Control Dock (Zero backdrop-blur over WebGL) */}
+          {/* Collapsible Bottom Control Dock */}
           <div className="pointer-events-none absolute inset-x-4 bottom-4 z-10 flex flex-col items-center">
             <div className="pointer-events-auto max-w-full rounded-xl border border-white/15 bg-[#0B0C18]/96 shadow-xl overflow-hidden">
               <div className="px-3 py-2 flex items-center justify-between gap-4 border-b border-white/10">
@@ -568,7 +1213,38 @@ export const Ecosystem3DSection: React.FC<Ecosystem3DSectionProps> = ({
               </div>
 
               {controlsOpen && (
-                <div className="p-2.5 sm:px-4 sm:py-3 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+                <div className="p-2.5 sm:px-4 sm:py-2.5 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+                  {/* Step Rotation Controls */}
+                  <div className="flex items-center gap-1 pr-2 border-r border-white/10">
+                    <button
+                      type="button"
+                      onClick={() => triggerRotateStep(-Math.PI / 4)}
+                      aria-label={isFr ? 'Pivoter à gauche' : 'Rotate left 45 degrees'}
+                      className="inline-flex items-center justify-center w-7 h-7 rounded-md bg-[#121426] text-slate-200 hover:text-white hover:bg-white/10 cursor-pointer"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => triggerRotateStep(Math.PI / 4)}
+                      aria-label={isFr ? 'Pivoter à droite' : 'Rotate right 45 degrees'}
+                      className="inline-flex items-center justify-center w-7 h-7 rounded-md bg-[#121426] text-slate-200 hover:text-white hover:bg-white/10 cursor-pointer"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        triggerHaptic('soft');
+                        setOrbitSpeedIdx((prev) => (prev + 1) % ORBIT_SPEEDS.length);
+                      }}
+                      title={isFr ? 'Vitesse de rotation' : 'Rotation speed'}
+                      className="px-2 h-7 rounded-md bg-[#121426] text-[11px] font-mono text-[#24D9FF] hover:bg-white/10 cursor-pointer"
+                    >
+                      {ORBIT_SPEEDS[orbitSpeedIdx].label}
+                    </button>
+                  </div>
+
                   {/* Camera Presets */}
                   <div className="flex items-center gap-1 pr-2 border-r border-white/10">
                     <Camera
@@ -596,7 +1272,7 @@ export const Ecosystem3DSection: React.FC<Ecosystem3DSectionProps> = ({
                     )}
                   </div>
 
-                  {/* Finish Mode (Cyber Studio / Wireframe / Skeleton Keypoints) */}
+                  {/* Finish Mode */}
                   <div className="flex items-center gap-1 pr-2 border-r border-white/10">
                     {(['studio', 'wireframe', 'skeleton'] as FinishMode[]).map((mode) => (
                       <button

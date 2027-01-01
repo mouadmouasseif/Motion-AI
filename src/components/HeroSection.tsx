@@ -1,5 +1,5 @@
-import React, { useRef } from 'react';
-import { ArrowRight, ChevronDown, Globe, Smartphone } from 'lucide-react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { ArrowRight, ChevronDown, Globe, Smartphone, WifiOff } from 'lucide-react';
 import {
   motion,
   useReducedMotion,
@@ -11,8 +11,13 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { getApplications } from '../i18n/translations';
 import { triggerHaptic } from '../utils/haptics';
 import { AppEmblem, CampaignVisual } from './BrandMark';
-import { HeroMotionField3D } from './three/HeroMotionField3D';
 import { TiltCard3D } from './TiltCard3D';
+
+const HeroMotionField3D = lazy(() =>
+  import('./three/HeroMotionField3D').then((m) => ({
+    default: m.HeroMotionField3D,
+  }))
+);
 
 interface HeroSectionProps {
   onExploreApplications: () => void;
@@ -29,6 +34,24 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   const applications = getApplications(language);
   const heroRef = useRef<HTMLElement>(null);
   const prefersReduced = useReducedMotion();
+  const [enableDesktop3D, setEnableDesktop3D] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || prefersReduced) return;
+    const mq = window.matchMedia('(min-width: 768px)');
+    if (!mq.matches) return;
+    const mount = () => setEnableDesktop3D(true);
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof win.requestIdleCallback === 'function') {
+      const id = win.requestIdleCallback(mount, { timeout: 2200 });
+      return () => win.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(mount, 800);
+    return () => window.clearTimeout(timer);
+  }, [prefersReduced]);
 
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -62,8 +85,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       id="home"
       className="relative min-h-[92vh] flex flex-col justify-between pt-24 pb-10 overflow-hidden bg-[#070710]"
     >
-      {/* Interactive 3D WebGL Biomechanics Trajectory Backdrop */}
-      <HeroMotionField3D />
+      {/* Interactive 3D WebGL Biomechanics Trajectory Backdrop (desktop idle only) */}
+      {enableDesktop3D && (
+        <Suspense fallback={null}>
+          <HeroMotionField3D />
+        </Suspense>
+      )}
 
       {/* Parallax atmospheric grid & radial purple / cyan depth field */}
       <motion.div
@@ -151,11 +178,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
             <div className="mt-10 pt-6 border-t border-white/10 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-400">
               <span>{t.hero.sportsRowing}</span>
-              <span aria-hidden="true" className="text-slate-600">·</span>
+              <span aria-hidden="true" className="text-slate-400">·</span>
               <span>{t.hero.sportsBasketball}</span>
-              <span aria-hidden="true" className="text-slate-600">·</span>
+              <span aria-hidden="true" className="text-slate-400">·</span>
               <span>{t.hero.sportsSailing}</span>
-              <span aria-hidden="true" className="text-slate-600">·</span>
+              <span aria-hidden="true" className="text-slate-400">·</span>
               <a
                 href={FOUNDER_WEBSITE}
                 target="_blank"
@@ -168,12 +195,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </motion.div>
 
           {/* Right Column: Cinematic Multi-Sport Campaign Showcase with 3D Tilt & Parallax Depth */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.98 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1], delay: 0.08 }}
-            className="lg:col-span-6 flex"
-          >
+          <div className="lg:col-span-6 flex">
             <TiltCard3D maxTilt={2.2} className="w-full flex">
             <div className="relative w-full min-h-[340px] sm:min-h-[420px] lg:min-h-[480px] rounded-2xl overflow-hidden border border-white/12 bg-[#0D0E1B] shadow-[0_24px_80px_-24px_rgba(36,217,255,0.22)]">
               <div
@@ -189,11 +211,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 className="w-full h-full"
               >
                 <CampaignVisual
-                  src="/assets/aistudio/10_2e9863eb.png"
-                  alt="MOTION AI unified multi-sport ecosystem featuring basketball, rowing, and sailing athletes"
+                  src="/images/opt/hero-ecosystem.webp"
+                  srcSet="/images/opt/hero-ecosystem-sm.webp 560w, /images/opt/hero-ecosystem.webp 960w"
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  alt="MOTION AI unified multi-sport ecosystem featuring sprinter, basketball, rowing, and sailing athletes"
                   title="MOTION AI"
+                  priority
+                  width={960}
+                  height={717}
                   className="w-full h-full"
-                  imgClassName="object-cover object-[50%_28%] scale-[1.08]"
+                  imgClassName="object-cover object-[50%_26%] scale-[1.03]"
                   scrim={false}
                 />
               </motion.div>
@@ -221,7 +248,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               </div>
             </div>
             </TiltCard3D>
-          </motion.div>
+          </div>
         </div>
       </div>
 
@@ -239,7 +266,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               className="group text-left p-3.5 rounded-xl border border-white/10 hover:border-white/25 bg-[#0D0E1B]/80 hover:bg-[#121426] transition-all duration-200 flex flex-col justify-between gap-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#24D9FF]"
             >
               <div className="flex items-center justify-between gap-2 w-full">
-                <span className="font-mono text-[11px] tabular-nums text-slate-500">
+                <span className="font-mono text-[11px] tabular-nums text-slate-400">
                   0{idx + 1}
                 </span>
                 <span
@@ -270,10 +297,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   <p className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-mono text-[#FF6B1A] truncate">
                     <Smartphone className="w-3 h-3 shrink-0" aria-hidden="true" />
                     <Globe className="w-3 h-3 shrink-0" aria-hidden="true" />
+                    {/offline|hors ligne/i.test(app.availabilityLabel) && (
+                      <WifiOff className="w-3 h-3 shrink-0" aria-hidden="true" />
+                    )}
                     <span className="text-slate-300 truncate">{app.availabilityLabel}</span>
                   </p>
                 ) : (
-                  <p className="mt-0.5 text-[10px] font-mono text-slate-500 truncate">
+                  <p className="mt-0.5 text-[10px] font-mono text-slate-400 truncate">
                     {language === 'fr' ? 'Application web' : 'Web App'}
                   </p>
                 )}

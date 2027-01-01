@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Activity, Compass, Flag, Globe, Smartphone, Timer, Trophy } from 'lucide-react';
+import { Activity, Compass, Flag, Globe, Smartphone, Timer, Trophy, WifiOff } from 'lucide-react';
 
 interface BrandMarkProps {
   className?: string;
@@ -21,8 +21,11 @@ export const BrandMark: React.FC<BrandMarkProps> = ({
     if (!imgError) {
       return (
         <img
-          src="/assets/aistudio/logomotionAi_b3c21898.png"
+          src="/images/opt/logo-motion-ai.webp"
           alt="MOTION AI — Analyze. Improve. Win."
+          width={448}
+          height={314}
+          decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setImgError(true)}
           className={`${fullDims} object-contain select-none ${className}`}
@@ -52,8 +55,11 @@ export const BrandMark: React.FC<BrandMarkProps> = ({
 
   return (
     <img
-      src="/motion-ai-mark.png"
+      src="/images/opt/motion-ai-mark.webp"
       alt="MOTION AI mark"
+      width={160}
+      height={95}
+      decoding="async"
       referrerPolicy="no-referrer"
       onError={() => setImgError(true)}
       className={`${dims} object-contain select-none ${className}`}
@@ -78,8 +84,12 @@ export const MouadMark: React.FC<MouadMarkProps> = ({ className = 'h-7 w-7' }) =
 
   return (
     <img
-      src="/assets/aistudio/mouad-logo_32d29057.png"
+      src="/images/opt/logo-mouad.webp"
       alt="Mouad Mouasseif monogram"
+      width={160}
+      height={134}
+      loading="lazy"
+      decoding="async"
       referrerPolicy="no-referrer"
       onError={() => setImgError(true)}
       className={`object-contain select-none ${className}`}
@@ -99,22 +109,27 @@ export const AvailabilityBadge: React.FC<AvailabilityBadgeProps> = ({
   accentHex = '#FF6B1A',
   compact = false,
   className = '',
-}) => (
-  <span
-    className={`inline-flex items-center gap-1.5 rounded-md border font-mono uppercase tracking-wider whitespace-nowrap shrink-0 ${
-      compact ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-1 text-[11px]'
-    } ${className}`}
-    style={{
-      borderColor: `${accentHex}55`,
-      backgroundColor: `${accentHex}14`,
-      color: accentHex,
-    }}
-  >
-    <Smartphone className={compact ? 'w-3 h-3 shrink-0' : 'w-3.5 h-3.5 shrink-0'} aria-hidden="true" />
-    <Globe className={compact ? 'w-3 h-3 shrink-0' : 'w-3.5 h-3.5 shrink-0'} aria-hidden="true" />
-    <span className="text-white font-medium tracking-wide normal-case">{label}</span>
-  </span>
-);
+}) => {
+  const hasOffline = /offline|hors ligne/i.test(label);
+  const iconCls = compact ? 'w-3 h-3 shrink-0' : 'w-3.5 h-3.5 shrink-0';
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-md border font-mono uppercase tracking-wider whitespace-nowrap shrink-0 ${
+        compact ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-1 text-[11px]'
+      } ${className}`}
+      style={{
+        borderColor: `${accentHex}55`,
+        backgroundColor: `${accentHex}14`,
+        color: accentHex,
+      }}
+    >
+      <Smartphone className={iconCls} aria-hidden="true" />
+      <Globe className={iconCls} aria-hidden="true" />
+      {hasOffline && <WifiOff className={iconCls} aria-hidden="true" />}
+      <span className="text-white font-medium tracking-wide normal-case">{label}</span>
+    </span>
+  );
+};
 
 interface AppEmblemProps {
   slug: string;
@@ -148,6 +163,15 @@ export const AppEmblem: React.FC<AppEmblemProps> = ({
           ? 'h-11 w-auto max-w-[100px]'
           : 'h-14 sm:h-16 w-auto max-w-[140px]';
 
+    const logoDimsMap: Record<string, { w: number; h: number }> = {
+      'basketmotion-ai': { w: 420, h: 297 },
+      'rowmotion-ai': { w: 332, h: 88 },
+      'rowmotion-race': { w: 338, h: 324 },
+      'sailmotion-ai': { w: 420, h: 260 },
+      'sailmotion-race': { w: 420, h: 242 },
+    };
+    const intrinsic = logoDimsMap[slug] ?? { w: 320, h: 160 };
+
     return (
       <div
         className={`inline-flex items-center justify-center shrink-0 bg-transparent border-0 p-0 ${className}`}
@@ -158,6 +182,10 @@ export const AppEmblem: React.FC<AppEmblemProps> = ({
         <img
           src={logoSrc}
           alt={`${name} official logo`}
+          width={intrinsic.w}
+          height={intrinsic.h}
+          loading="lazy"
+          decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setLogoError(true)}
           className={`${imgSize} object-contain select-none`}
@@ -200,22 +228,32 @@ export const AppEmblem: React.FC<AppEmblemProps> = ({
 
 interface CampaignVisualProps {
   src: string;
+  srcSet?: string;
+  sizes?: string;
   alt: string;
   title?: string;
   accentHex?: string;
   className?: string;
   imgClassName?: string;
   scrim?: boolean;
+  priority?: boolean;
+  width?: number;
+  height?: number;
 }
 
 export const CampaignVisual: React.FC<CampaignVisualProps> = ({
   src,
+  srcSet,
+  sizes,
   alt,
   title = 'MOTION AI',
   accentHex = '#8D3CFF',
   className = '',
   imgClassName = 'object-cover object-center',
   scrim = true,
+  priority = false,
+  width,
+  height,
 }) => {
   const [failed, setFailed] = useState(false);
 
@@ -239,8 +277,14 @@ export const CampaignVisual: React.FC<CampaignVisualProps> = ({
     <div className={`relative overflow-hidden bg-[#070710] ${className}`}>
       <img
         src={src}
+        srcSet={srcSet}
+        sizes={sizes}
         alt={alt}
-        loading="lazy"
+        width={width}
+        height={height}
+        loading={priority ? 'eager' : 'lazy'}
+        decoding={priority ? 'sync' : 'async'}
+        fetchPriority={priority ? 'high' : 'auto'}
         referrerPolicy="no-referrer"
         onError={() => setFailed(true)}
         className={`w-full h-full ${imgClassName}`}

@@ -21,6 +21,8 @@
     <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="canonical" href="https://motion-ai.vercel.app/" />
+    <link rel="ard" href="/.well-known/ard.json" />
+    <link rel="alternate" type="text/markdown" href="/llms.txt" title="MOTION AI llms.txt" />
 
     <!-- OpenGraph -->
     <meta property="og:type" content="website" />
@@ -34,7 +36,7 @@
       property="og:description"
       content="Explore MOTION AI by Mouad Mouasseif: five sports-tech apps for biomechanics, AI video analysis, and offline-ready race timing."
     />
-    <meta property="og:image" content="/assets/aistudio/10_2e9863eb.png" />
+    <meta property="og:image" content="/images/opt/hero-ecosystem.webp" />
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -46,15 +48,34 @@
       name="twitter:description"
       content="Analyze. Improve. Win. Five specialized sports applications built by Mouad Mouasseif."
     />
-    <meta name="twitter:image" content="/assets/aistudio/10_2e9863eb.png" />
+    <meta name="twitter:image" content="/images/opt/hero-ecosystem.webp" />
 
-    <!-- Fonts: Barlow Condensed (Display) + Inter (Body) + JetBrains Mono (Tabular Telemetry) -->
+    <!-- Preload LCP Hero Image -->
+    <link
+      rel="preload"
+      as="image"
+      href="/images/opt/hero-ecosystem.webp"
+      imagesrcset="/images/opt/hero-ecosystem-sm.webp 560w, /images/opt/hero-ecosystem.webp 960w"
+      imagesizes="(max-width: 1024px) 100vw, 50vw"
+      type="image/webp"
+      fetchpriority="high"
+    />
+
+    <!-- Fonts: Non-render-blocking async load with swap -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
+      rel="preload"
+      as="style"
       href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
+      onload="this.onload=null;this.rel='stylesheet'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
 
     <!-- Structured Data (JSON-LD) -->
     <script type="application/ld+json">

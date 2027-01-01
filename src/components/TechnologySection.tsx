@@ -55,14 +55,14 @@ export const TechnologySection: React.FC = () => {
                 </strong>{' '}
                 {t.technology.legendCoreDesc}
               </span>
-              <span aria-hidden="true" className="text-slate-600">·</span>
+              <span aria-hidden="true" className="text-slate-400">·</span>
               <span>
                 <strong className="text-[#A96BFF] font-medium">
                   {t.technology.legendDevTitle}
                 </strong>{' '}
                 {t.technology.legendDevDesc}
               </span>
-              <span aria-hidden="true" className="text-slate-600">·</span>
+              <span aria-hidden="true" className="text-slate-400">·</span>
               <span>
                 <strong className="text-slate-300 font-medium">
                   {t.technology.legendPlannedTitle}
@@ -77,10 +77,12 @@ export const TechnologySection: React.FC = () => {
             <div className="relative w-full min-h-[320px] sm:min-h-[380px] flex-1 rounded-2xl overflow-hidden border border-white/12 bg-[#0D0E1B]">
               <ParallaxMedia offset={18} scale={1.06} className="w-full h-full">
                 <CampaignVisual
-                  src="/assets/aistudio/1791586149886_1cfc127f.jpg"
+                  src="/images/opt/tech-sprinter.webp"
                   alt="MOTION AI — SPORTS. TECHNOLOGY. INTELLIGENCE. Sprinter pose analysis visual"
                   title="SPORTS. TECHNOLOGY. INTELLIGENCE."
                   accentHex="#24D9FF"
+                  width={720}
+                  height={894}
                   className="w-full h-full"
                   imgClassName="object-cover object-center"
                   scrim={false}
@@ -252,7 +254,7 @@ export const TechnologySection: React.FC = () => {
               >
                 <div>
                   <div className="flex items-center justify-between gap-4 text-xs">
-                    <span className="font-mono tabular-nums text-slate-500">
+                    <span className="font-mono tabular-nums text-slate-400">
                       {pillar.index}
                     </span>
                     <span className={`font-medium ${statusColor}`}>
@@ -306,7 +308,7 @@ export const TechnologySection: React.FC = () => {
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
-                    <span className="text-slate-500">{item.code}</span>
+                    <span className="text-slate-400">{item.code}</span>
                     <span className="text-[#24D9FF] truncate">{item.tag}</span>
                   </div>
                   <h4 className="font-display text-xl font-bold uppercase tracking-wide text-white mt-2.5">

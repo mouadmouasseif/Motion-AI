@@ -67,9 +67,11 @@ export const WhyMotionSection: React.FC = () => {
             <div className="relative w-full min-h-[340px] lg:min-h-full rounded-2xl overflow-hidden border border-white/10 bg-[#0D0E1B]">
               <ParallaxMedia offset={20} scale={1.08} className="w-full h-full">
                 <CampaignVisual
-                  src="/assets/aistudio/9_a3685230.png"
+                  src="/images/opt/why-community.webp"
                   alt="Built for the Sports Community: Athletes, Coaches, Clubs, and Race Organizers"
                   title="Built for the Sports Community"
+                  width={720}
+                  height={900}
                   className="w-full h-full"
                   imgClassName="object-cover object-[50%_20%]"
                   scrim={false}

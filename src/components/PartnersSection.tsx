@@ -33,7 +33,7 @@ const PARTNERS: PartnerEntry[] = [
     categoryLabelFr: 'Fédération Nationale',
     teamsEn: 'Rowing · Pilot Data Partner',
     teamsFr: 'Aviron · Partenaire données pilotes',
-    logoSrc: '/assets/aistudio/federation_maroc_aviron_554c005a.png',
+    logoSrc: '/images/opt/partner-frma.webp',
     accentHex: '#24D9FF',
     featured: true,
   },
@@ -47,7 +47,7 @@ const PARTNERS: PartnerEntry[] = [
     categoryLabelFr: 'Fédération Nationale',
     teamsEn: 'Sailing · Regatta & ILCA Testing',
     teamsFr: 'Voile · Tests régates & ILCA',
-    logoSrc: '/assets/aistudio/t_l_chargement_6b2816ea.png',
+    logoSrc: '/images/opt/partner-cnom.webp',
     accentHex: '#A96BFF',
     featured: true,
   },
@@ -62,7 +62,7 @@ const PARTNERS: PartnerEntry[] = [
     categoryLabelFr: 'Aviron & Voile',
     teamsEn: 'Rowing & Sailing Squads',
     teamsFr: 'Équipes Aviron & Voile',
-    logoSrc: '/assets/aistudio/OM_maroccain_ce33230b.png',
+    logoSrc: '/images/opt/partner-om.webp',
     accentHex: '#24D9FF',
   },
   {
@@ -75,7 +75,7 @@ const PARTNERS: PartnerEntry[] = [
     categoryLabelFr: 'Aviron & Voile',
     teamsEn: 'Rowing & Sailing Squads',
     teamsFr: 'Équipes Aviron & Voile',
-    logoSrc: '/assets/aistudio/stade_maroccain_6ef7d7b2.png',
+    logoSrc: '/images/opt/partner-sm.webp',
     accentHex: '#24D9FF',
   },
   {
@@ -88,7 +88,7 @@ const PARTNERS: PartnerEntry[] = [
     categoryLabelFr: 'Aviron & Voile',
     teamsEn: 'Coastal Rowing & Sailing',
     teamsFr: 'Aviron & Voile Côtière',
-    logoSrc: '/assets/aistudio/cnpr_8bee5c0c.png',
+    logoSrc: '/images/opt/partner-cnpr.webp',
     accentHex: '#24D9FF',
   },
   {
@@ -114,7 +114,7 @@ const PARTNERS: PartnerEntry[] = [
     categoryLabelFr: 'Basketball',
     teamsEn: 'Women & Men Squads',
     teamsFr: 'Équipes Féminine & Masculine',
-    logoSrc: '/assets/aistudio/fus_51f4d657.png',
+    logoSrc: '/images/opt/partner-fus.webp',
     accentHex: '#FF6B1A',
   },
   {
@@ -127,7 +127,7 @@ const PARTNERS: PartnerEntry[] = [
     categoryLabelFr: 'Basketball',
     teamsEn: 'Men & Women Squads',
     teamsFr: 'Équipes Masculine & Féminine',
-    logoSrc: '/assets/aistudio/msrlogo_eab5ca96.png',
+    logoSrc: '/images/opt/partner-msr.webp',
     accentHex: '#FF6B1A',
   },
   {
@@ -140,7 +140,7 @@ const PARTNERS: PartnerEntry[] = [
     categoryLabelFr: 'Basketball',
     teamsEn: 'Women & Men Squads',
     teamsFr: 'Équipes Féminine & Masculine',
-    logoSrc: '/assets/aistudio/t_l_chargement__1__295bc8c2.jpeg',
+    logoSrc: '/images/opt/partner-ass.webp',
     accentHex: '#FF6B1A',
   },
 ];
@@ -172,7 +172,10 @@ const PartnerCrest: React.FC<{ partner: PartnerEntry; large?: boolean }> = ({
       <img
         src={partner.logoSrc}
         alt={`${partner.name} official logo`}
+        width={large ? 96 : 80}
+        height={large ? 96 : 80}
         loading="lazy"
+        decoding="async"
         referrerPolicy="no-referrer"
         onError={() => setFailed(true)}
         className="w-full h-full object-contain select-none"

@@ -247,6 +247,10 @@ const ClubBadge: React.FC<{ club: PartnerClubTelemetry }> = ({ club }) => {
       <img
         src={club.logoSrc}
         alt={`${club.name} crest`}
+        width={48}
+        height={48}
+        loading="lazy"
+        decoding="async"
         referrerPolicy="no-referrer"
         onError={() => setFailed(true)}
         className="w-full h-full object-contain select-none"

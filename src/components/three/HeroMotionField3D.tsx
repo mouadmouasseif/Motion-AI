@@ -21,6 +21,13 @@ export const HeroMotionField3D: React.FC = () => {
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isNarrowMobile =
+      typeof window !== 'undefined' && window.innerWidth < 768;
+
+    if (isNarrowMobile) {
+      setWebglUnavailable(true);
+      return;
+    }
 
     let renderer: THREE.WebGLRenderer;
     try {

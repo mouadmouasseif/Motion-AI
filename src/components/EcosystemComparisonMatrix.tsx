@@ -292,7 +292,7 @@ export const EcosystemComparisonMatrix: React.FC<
                             <Check className="w-3.5 h-3.5" aria-label="Yes" />
                           </span>
                         ) : (
-                          <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-white/5 text-slate-500">
+                          <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-white/5 text-slate-400">
                             <Minus className="w-3.5 h-3.5" aria-label="No" />
                           </span>
                         )}
@@ -303,7 +303,7 @@ export const EcosystemComparisonMatrix: React.FC<
                             <Check className="w-3.5 h-3.5" aria-label="Yes" />
                           </span>
                         ) : (
-                          <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-white/5 text-slate-500">
+                          <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-white/5 text-slate-400">
                             <Minus className="w-3.5 h-3.5" aria-label="No" />
                           </span>
                         )}

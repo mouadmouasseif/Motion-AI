@@ -31,9 +31,11 @@ export const AboutSection: React.FC = () => {
             <div className="relative w-full min-h-[340px] lg:min-h-full rounded-2xl overflow-hidden border border-white/10 bg-[#0D0E1B]">
               <ParallaxMedia offset={22} scale={1.09} className="w-full h-full">
                 <CampaignVisual
-                  src="/assets/aistudio/1_6688cca5.png"
-                  alt="MOTION AI particle biomechanics runner visual representing movement intelligence"
+                  src="/images/opt/about-runner.webp"
+                  alt="MOTION AI central sprinter visual framed by diagonal cyan and violet motion beams"
                   title="MOTION AI"
+                  width={640}
+                  height={785}
                   className="w-full h-full"
                   imgClassName="object-cover object-center"
                   scrim={false}
@@ -126,9 +128,11 @@ export const AboutSection: React.FC = () => {
           <div className="lg:col-span-6 min-h-[280px] sm:min-h-[340px]">
             <ParallaxMedia offset={18} scale={1.08} className="w-full h-full">
               <CampaignVisual
-                src="/assets/aistudio/2_65e4e3a6.png"
-                alt="MOTION AI ecosystem diagram connecting RowMotion AI, RowMotion RACE, BasketMotion AI, SailMotion AI, and SailMotion RACE"
+                src="/images/opt/about-ecosystem.webp"
+                alt="MOTION AI unified ecosystem visual connecting basketball, rowing, sprinting, and sailing"
                 title="One Brand. Five Tools."
+                width={800}
+                height={597}
                 className="w-full h-full"
                 imgClassName="object-cover object-center"
                 scrim={false}

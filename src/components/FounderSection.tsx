@@ -143,9 +143,12 @@ export const FounderSection: React.FC<FounderSectionProps> = ({ onSelectApp }) =
                 </div>
               ) : (
                 <img
-                  src="/mouad-portrait-clean.png"
+                  src="/images/opt/mouad-portrait.webp"
                   alt="Mouad Mouasseif — Founder and Developer of MOTION AI"
+                  width={410}
+                  height={496}
                   loading="lazy"
+                  decoding="async"
                   onError={() => setPortraitFailed(true)}
                   className="w-full h-full object-cover object-top select-none"
                 />
@@ -181,9 +184,12 @@ export const FounderSection: React.FC<FounderSectionProps> = ({ onSelectApp }) =
               {/* Rowing accent panel completing Basketball / Sailing / Rowing triad */}
               <div className="my-6 relative rounded-xl overflow-hidden border border-white/10 aspect-[16/9] -skew-x-3 shadow-lg">
                 <img
-                  src="/assets/aistudio/4_d78b36b7.png"
+                  src="/images/opt/rowmotion-ai.webp"
                   alt="Rowing telemetry biomechanics visual"
+                  width={640}
+                  height={360}
                   loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover object-center scale-110 skew-x-3"
                 />
                 <div

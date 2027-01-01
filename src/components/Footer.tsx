@@ -102,7 +102,7 @@ export const Footer: React.FC<FooterProps> = ({
                     className="inline-flex items-center gap-2 hover:text-white transition-colors cursor-pointer"
                   >
                     <span>{app.name}</span>
-                    <span className="text-xs text-slate-500">
+                    <span className="text-xs text-slate-400">
                       · {t.apps.sportLabels[app.sport]}
                     </span>
                   </button>
@@ -112,7 +112,7 @@ export const Footer: React.FC<FooterProps> = ({
           </div>
         </div>
 
-        <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-500">
+        <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-400">
           <p>
             {t.footer.copyrightPrefix} {year} {t.footer.rightsReserved}{' '}
             {t.footer.foundedBy}{' '}

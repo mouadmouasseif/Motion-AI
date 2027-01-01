@@ -1,0 +1,20 @@
+# MOTION AI — Sports Performance, Biomechanics & Race Tech
+
+> Unified sports-technology ecosystem founded and developed by Mouad Mouasseif, combining artificial intelligence, computer vision, biomechanics, and race management across rowing, basketball, and sailing.
+
+## Ecosystem Applications
+- [RowMotion AI](https://rowmotionai.vercel.app/): Rowing biomechanics, posture/skeleton review, cadence/power/speed indicators, and personalized AI coach.
+- [RowMotion RACE](https://rowmotion-race.vercel.app/): 2000m regatta management, automated 6-lane draws, real-time timing, and offline-ready Firebase Realtime DB sync.
+- [BasketMotion AI](https://basketmotion-ai.vercel.app/): Basketball AI performance app now available on mobile, online, and in offline court-side mode with shot chart heatmaps and 1v1/3v3/5v5 workflows.
+- [SailMotion AI](https://sailmotion-ai.vercel.app/): Sailing technique analysis using MediaPipe computer vision for ILCA posture, sail angle, speed, and wind strategy.
+- [SailMotion RACE](https://sailmotion-race.vercel.app/): Regatta management aligned with World Sailing & ILCA rules, fleet draws, course maps, and live results.
+
+## Founder & Contact
+- Founder: Mouad Mouasseif — Developer, Teacher, Coach, Athlete
+- Portfolio: https://mouadmouasseif.vercel.app/
+- Email: mouadmoussief@gmail.com
+- Site: https://motion-ai.vercel.app/
+
+## Featured Data Benchmarks
+- Moroccan Olympic Women's Single Scull (W1x) telemetry: Majdouline El Allaoui (Paris 2024, 31st, Finale F 8:20.81) & Sarah Fraincart (Tokyo 2020, 29th, Finale E 8:25.38).
+- Moroccan Basketball League Database (initial verifiable sample, FRMBB / BAL / FIBA / AfroBasket sources).

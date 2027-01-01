@@ -137,7 +137,7 @@ export const FAQSection: React.FC<FAQSectionProps> = ({ onContactClick }) => {
                       <div className="flex items-start gap-4 min-w-0">
                         <span
                           className={`font-mono text-xs tabular-nums mt-1 shrink-0 ${
-                            isOpen ? 'text-[#24D9FF]' : 'text-slate-500'
+                            isOpen ? 'text-[#24D9FF]' : 'text-slate-400'
                           }`}
                         >
                           {item.id}
