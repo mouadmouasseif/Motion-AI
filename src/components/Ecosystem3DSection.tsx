@@ -18,6 +18,9 @@ import {
   Radio,
   RotateCcw,
   Sparkles,
+  Vibrate,
+  VibrateOff,
+  Waves,
   Wifi,
 } from 'lucide-react';
 import {
@@ -26,13 +29,22 @@ import {
 } from '../data/sensorNodes';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getLocalizedApplicationBySlug } from '../i18n/translations';
-import { triggerHaptic } from '../utils/haptics';
+import {
+  isHapticsEnabled,
+  setHapticsEnabled,
+  triggerHaptic,
+} from '../utils/haptics';
 import {
   buildSceneById,
   FinishMode,
   SceneAssembly,
   SportSceneId,
 } from './three/motionModels';
+import {
+  getNominalFrequencyHz,
+  OscillationTelemetryChart,
+  TelemetrySample,
+} from './three/OscillationTelemetryChart';
 import {
   createStudioEnvironment,
   detectSoftwareWebGL,
@@ -93,13 +105,69 @@ export const Ecosystem3DSection: React.FC<Ecosystem3DSectionProps> = ({
   const [orbitSpeedIdx, setOrbitSpeedIdx] = useState<number>(1);
   const [controlsOpen, setControlsOpen] = useState(true);
   const [inspectorOpen, setInspectorOpen] = useState(true);
+  const [hapticsOn, setHapticsOn] = useState<boolean>(() => isHapticsEnabled());
+  const [mobileChartOpen, setMobileChartOpen] = useState(false);
   const [webglError, setWebglError] = useState(false);
+
+  const supportsVibrate = useMemo(
+    () =>
+      typeof navigator !== 'undefined' &&
+      typeof navigator.vibrate === 'function',
+    []
+  );
 
   // Live telemetry & diagnostic test state per sensor node
   const [sampleTick, setSampleTick] = useState(0);
   const [testStates, setTestStates] = useState<Record<string, SensorTestState>>({});
   const [lastPingMs, setLastPingMs] = useState<Record<string, number>>({});
   const testTimersRef = useRef<number[]>([]);
+  const pulseExcitationRef = useRef<Record<string, number>>({});
+  const oscClockRef = useRef<number>(20);
+
+  const buildOscSample = useCallback(
+    (step: number, speedIdx: number, selectedSlug: string): TelemetrySample => {
+      const speedFactor = 0.8 + speedIdx * 0.22;
+      const sample: TelemetrySample = {
+        t: `${String(step % 60).padStart(2, '0')}s`,
+      };
+      ECOSYSTEM_SENSOR_NODES.forEach((node, idx) => {
+        const nominal = getNominalFrequencyHz(node);
+        const resonance = node.slug === selectedSlug ? 0.14 : 0;
+        const excitation = pulseExcitationRef.current[node.slug] ?? 0;
+        if (excitation > 0.01) {
+          pulseExcitationRef.current[node.slug] = excitation * 0.72;
+        } else {
+          pulseExcitationRef.current[node.slug] = 0;
+        }
+        const harmonic =
+          Math.sin(step * 0.55 + idx * 1.35) * 0.24 +
+          Math.cos(step * 0.28 + idx * 0.9) * 0.11;
+        const hz = Math.max(0.55, nominal * speedFactor + resonance + harmonic + excitation);
+        sample[node.slug] = Number(hz.toFixed(2));
+      });
+      return sample;
+    },
+    []
+  );
+
+  const [oscSamples, setOscSamples] = useState<TelemetrySample[]>(() => {
+    const initial: TelemetrySample[] = [];
+    for (let i = 0; i < 20; i++) {
+      const sample: TelemetrySample = {
+        t: `${String(i).padStart(2, '0')}s`,
+      };
+      ECOSYSTEM_SENSOR_NODES.forEach((node, idx) => {
+        const nominal = getNominalFrequencyHz(node);
+        const resonance = node.slug === 'rowmotion-ai' ? 0.14 : 0;
+        const harmonic =
+          Math.sin(i * 0.55 + idx * 1.35) * 0.24 +
+          Math.cos(i * 0.28 + idx * 0.9) * 0.11;
+        sample[node.slug] = Number(Math.max(0.55, nominal * 1.02 + resonance + harmonic).toFixed(2));
+      });
+      initial.push(sample);
+    }
+    return initial;
+  });
 
   // Refs consumed by the isolated Three.js render loop
   const activeSceneRef = useRef<SportSceneId>(activeScene);
@@ -164,6 +232,26 @@ export const Ecosystem3DSection: React.FC<Ecosystem3DSectionProps> = ({
     return () => window.clearInterval(interval);
   }, [isPlaying]);
 
+  // High-frequency oscillation telemetry sampler for live Recharts overlay
+  useEffect(() => {
+    if (!isPlaying) return;
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    const interval = window.setInterval(() => {
+      const nextStep = oscClockRef.current++;
+      const nextSample = buildOscSample(
+        nextStep,
+        orbitSpeedIdx,
+        selectedNodeSlugRef.current
+      );
+      setOscSamples((prev) => [...prev.slice(-23), nextSample]);
+    }, 340);
+    return () => window.clearInterval(interval);
+  }, [buildOscSample, isPlaying, orbitSpeedIdx]);
+
   const activeNode = useMemo(
     () =>
       ECOSYSTEM_SENSOR_NODES.find((n) => n.slug === selectedNodeSlug) ??
@@ -198,7 +286,7 @@ export const Ecosystem3DSection: React.FC<Ecosystem3DSectionProps> = ({
   );
 
   const triggerRotateStep = useCallback((angleRad: number) => {
-    triggerHaptic('soft');
+    triggerHaptic('rotate');
     setAutoOrbit(false);
     rotateDeltaRef.current += angleRad;
   }, []);
@@ -221,6 +309,7 @@ export const Ecosystem3DSection: React.FC<Ecosystem3DSectionProps> = ({
       }
       if (options?.pulse !== false) {
         nodePulseRequestRef.current = node.slug;
+        pulseExcitationRef.current[node.slug] = 0.65;
       }
     },
     [focusCameraOnNode]
@@ -228,12 +317,13 @@ export const Ecosystem3DSection: React.FC<Ecosystem3DSectionProps> = ({
 
   const handleTestSensor = useCallback(
     (node: EcosystemSensorNode) => {
-      triggerHaptic('tap');
+      triggerHaptic('pulse');
       setSelectedNodeSlug(node.slug);
       setInspectorOpen(true);
       setTestStates((prev) => ({ ...prev, [node.slug]: 'testing' }));
       nodePulseRequestRef.current = node.slug;
       pulseImpulseRef.current = 0.8;
+      pulseExcitationRef.current[node.slug] = 1.25;
 
       const timerId = window.setTimeout(() => {
         const latencyMetric = node.metrics.find((m) => m.id === 'latency');
@@ -320,10 +410,44 @@ export const Ecosystem3DSection: React.FC<Ecosystem3DSectionProps> = ({
     controls.update();
     controlsRef.current = controls;
 
+    let isUserDragging = false;
+    let lastDetentTheta = Math.atan2(
+      camera.position.x - controls.target.x,
+      camera.position.z - controls.target.z
+    );
+    let lastDetentTime = 0;
+
     const cancelCameraFlight = () => {
       presetGoalRef.current.active = false;
+      isUserDragging = true;
+      lastDetentTheta = Math.atan2(
+        camera.position.x - controls.target.x,
+        camera.position.z - controls.target.z
+      );
+      triggerHaptic('soft');
+    };
+    const onOrbitEnd = () => {
+      isUserDragging = false;
+      triggerHaptic('hover');
+    };
+    const onOrbitChange = () => {
+      if (!isUserDragging) return;
+      const now = performance.now();
+      if (now - lastDetentTime < 110) return;
+      const theta = Math.atan2(
+        camera.position.x - controls.target.x,
+        camera.position.z - controls.target.z
+      );
+      const delta = Math.abs(Math.atan2(Math.sin(theta - lastDetentTheta), Math.cos(theta - lastDetentTheta)));
+      if (delta >= Math.PI / 6) {
+        lastDetentTheta = theta;
+        lastDetentTime = now;
+        triggerHaptic('hover');
+      }
     };
     controls.addEventListener('start', cancelCameraFlight);
+    controls.addEventListener('end', onOrbitEnd);
+    controls.addEventListener('change', onOrbitChange);
 
     // 3-point studio lighting + cyan/purple rims
     const hemiLight = new THREE.HemisphereLight(0x9ec5ff, 0x090a14, 0.55);
@@ -518,6 +642,9 @@ export const Ecosystem3DSection: React.FC<Ecosystem3DSectionProps> = ({
         hoveredSlugLocal = slug;
         canvas.style.cursor = slug ? 'pointer' : 'grab';
         setHoveredNodeSlug(slug);
+        if (slug) {
+          triggerHaptic('hover');
+        }
       }
     };
 
@@ -539,6 +666,7 @@ export const Ecosystem3DSection: React.FC<Ecosystem3DSectionProps> = ({
           setSelectedNodeSlug(hitSlug);
           setInspectorOpen(true);
           nodePulseRequestRef.current = hitSlug;
+          pulseExcitationRef.current[hitSlug] = 0.9;
           setAutoOrbit(false);
           const isCore = activeSceneRef.current === 'core';
           const anchor = isCore ? node.corePosition : node.sportPosition;
@@ -778,6 +906,8 @@ export const Ecosystem3DSection: React.FC<Ecosystem3DSectionProps> = ({
       if (rafId) window.cancelAnimationFrame(rafId);
       if (cancelSoftLoop) cancelSoftLoop();
       controls.removeEventListener('start', cancelCameraFlight);
+      controls.removeEventListener('end', onOrbitEnd);
+      controls.removeEventListener('change', onOrbitChange);
       controls.dispose();
       canvas.removeEventListener('pointermove', onPointerMove);
       canvas.removeEventListener('pointerdown', onPointerDown);
@@ -968,16 +1098,16 @@ export const Ecosystem3DSection: React.FC<Ecosystem3DSectionProps> = ({
             />
           )}
 
-          {/* Top-Left Scene Info Chip */}
-          <div className="pointer-events-none hidden sm:block absolute top-4 left-4 max-w-xs z-10">
+          {/* Top-Left Scene Info Chip + Live Oscillation Telemetry Overlay */}
+          <div className="pointer-events-none hidden md:flex flex-col gap-2.5 absolute top-4 left-4 w-[284px] lg:w-[306px] z-10">
             <div className="pointer-events-auto rounded-xl border border-white/15 bg-[#0B0C18]/94 p-3.5">
               <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#24D9FF]">
                 {activeCopy.kicker}
               </p>
-              <h3 className="font-display text-xl font-bold uppercase tracking-tight text-white mt-0.5">
+              <h3 className="font-display text-lg font-bold uppercase tracking-tight text-white mt-0.5">
                 {activeCopy.title}
               </h3>
-              <p className="mt-1 text-xs text-slate-300 leading-relaxed">
+              <p className="mt-1 text-[11px] text-slate-300 leading-relaxed">
                 {hoveredNode
                   ? `${isFr ? 'Capteur détecté' : 'Sensor hovered'}: ${hoveredNode.appName} (${hoveredNode.nodeId})`
                   : isFr
@@ -985,7 +1115,56 @@ export const Ecosystem3DSection: React.FC<Ecosystem3DSectionProps> = ({
                     : 'Click any glowing 3D beacon to inspect its sensor node.'}
               </p>
             </div>
+
+            <OscillationTelemetryChart
+              nodes={ECOSYSTEM_SENSOR_NODES}
+              activeNode={activeNode}
+              samples={oscSamples}
+              isPlaying={isPlaying}
+              isFr={isFr}
+              orbitSpeedMultiplier={orbitSpeedIdx === 0 ? 0.5 : orbitSpeedIdx === 1 ? 1.0 : 2.0}
+              activeTestSlugs={Object.fromEntries(
+                Object.entries(testStates).map(([k, v]) => [k, v === 'testing'])
+              )}
+              onSelectNode={(node) =>
+                handleSelectSensorNode(node, { switchScene: true, focus: true, pulse: true })
+              }
+            />
           </div>
+
+          {/* Mobile Compact Trigger & Sheet for Oscillation Telemetry */}
+          <div className="md:hidden absolute top-3 left-3 z-20">
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic('soft');
+                setMobileChartOpen((prev) => !prev);
+              }}
+              aria-expanded={mobileChartOpen}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-white/15 bg-[#0B0C18]/96 text-[11px] font-mono text-white shadow-lg cursor-pointer"
+            >
+              <Waves className="w-3.5 h-3.5 text-[#24D9FF]" aria-hidden="true" />
+              <span>{isFr ? 'Hz Direct' : 'Live Hz'}</span>
+            </button>
+          </div>
+          {mobileChartOpen && (
+            <div className="md:hidden absolute inset-x-3 top-12 z-30">
+              <OscillationTelemetryChart
+                nodes={ECOSYSTEM_SENSOR_NODES}
+                activeNode={activeNode}
+                samples={oscSamples}
+                isPlaying={isPlaying}
+                isFr={isFr}
+                orbitSpeedMultiplier={orbitSpeedIdx === 0 ? 0.5 : orbitSpeedIdx === 1 ? 1.0 : 2.0}
+                activeTestSlugs={Object.fromEntries(
+                  Object.entries(testStates).map(([k, v]) => [k, v === 'testing'])
+                )}
+                onSelectNode={(node) =>
+                  handleSelectSensorNode(node, { switchScene: true, focus: true, pulse: true })
+                }
+              />
+            </div>
+          )}
 
           {/* Right-Side Live Sensor Node Inspector Panel (Solid dark surface, zero backdrop-blur) */}
           <div className="pointer-events-none absolute top-3 right-3 sm:top-4 sm:right-4 z-10 w-[calc(100%-24px)] sm:w-[292px]">
@@ -1003,7 +1182,10 @@ export const Ecosystem3DSection: React.FC<Ecosystem3DSectionProps> = ({
                 </div>
                 <button
                   type="button"
-                  onClick={() => setInspectorOpen((prev) => !prev)}
+                  onClick={() => {
+                    triggerHaptic('soft');
+                    setInspectorOpen((prev) => !prev);
+                  }}
                   aria-label={inspectorOpen ? 'Collapse inspector' : 'Expand inspector'}
                   className="text-slate-400 hover:text-white cursor-pointer p-0.5"
                 >
@@ -1164,7 +1346,10 @@ export const Ecosystem3DSection: React.FC<Ecosystem3DSectionProps> = ({
                     <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
                       <button
                         type="button"
-                        onClick={() => onSelectApp(activeApp.slug)}
+                        onClick={() => {
+                          triggerHaptic('tap');
+                          onSelectApp(activeApp.slug);
+                        }}
                         className="inline-flex items-center gap-1 text-[11px] font-medium text-white hover:text-[#24D9FF] transition-colors cursor-pointer"
                       >
                         <span>{isFr ? 'Fiche app' : 'Open detail'}</span>
@@ -1174,6 +1359,7 @@ export const Ecosystem3DSection: React.FC<Ecosystem3DSectionProps> = ({
                         href={activeApp.liveUrl}
                         target="_blank"
                         rel="noopener noreferrer"
+                        onClick={() => triggerHaptic('tap')}
                         className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-300 hover:text-white transition-colors"
                       >
                         <span>{isFr ? 'Ouvrir live' : 'Live app'}</span>
@@ -1196,7 +1382,10 @@ export const Ecosystem3DSection: React.FC<Ecosystem3DSectionProps> = ({
                 </span>
                 <button
                   type="button"
-                  onClick={() => setControlsOpen((prev) => !prev)}
+                  onClick={() => {
+                    triggerHaptic('soft');
+                    setControlsOpen((prev) => !prev);
+                  }}
                   className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-slate-300 hover:text-white rounded border border-white/10 bg-[#121426] cursor-pointer"
                 >
                   <span>
@@ -1330,6 +1519,79 @@ export const Ecosystem3DSection: React.FC<Ecosystem3DSectionProps> = ({
                     >
                       {t.studio3d.autoOrbit}
                     </button>
+
+                    {/* Accessible Haptic Vibration Feedback Toggle Switch */}
+                    <div className="inline-flex items-center gap-2 pl-2 pr-1.5 h-7 rounded-md border border-white/12 bg-[#121426]">
+                      {hapticsOn ? (
+                        <Vibrate
+                          className="w-3.5 h-3.5 text-[#24D9FF] shrink-0"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <VibrateOff
+                          className="w-3.5 h-3.5 text-slate-400 shrink-0"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <label
+                        htmlFor="studio-haptics-switch"
+                        className="text-[11px] font-medium text-slate-200 cursor-pointer select-none whitespace-nowrap"
+                      >
+                        {isFr ? 'Haptique' : 'Haptics'}
+                      </label>
+                      <button
+                        id="studio-haptics-switch"
+                        type="button"
+                        role="switch"
+                        aria-checked={hapticsOn}
+                        aria-label={
+                          isFr
+                            ? 'Activer ou désactiver le retour haptique par vibration'
+                            : 'Toggle haptic vibration feedback'
+                        }
+                        title={
+                          supportsVibrate
+                            ? isFr
+                              ? hapticsOn
+                                ? 'Vibrations actives — cliquer pour couper'
+                                : 'Vibrations coupées — cliquer pour activer'
+                              : hapticsOn
+                                ? 'Haptic vibration enabled — click to disable'
+                                : 'Haptic vibration disabled — click to enable'
+                            : isFr
+                              ? 'Préférence haptique sauvegardée (vibration non prise en charge sur cet appareil)'
+                              : 'Haptics preference saved (vibration API unavailable on this device)'
+                        }
+                        onClick={() => {
+                          const next = !hapticsOn;
+                          setHapticsOn(next);
+                          setHapticsEnabled(next);
+                          if (next) triggerHaptic('select');
+                        }}
+                        className={`relative inline-flex h-4 w-8 shrink-0 items-center rounded-full border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#24D9FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0C18] ${
+                          hapticsOn
+                            ? 'border-[#24D9FF]/80 bg-[#24D9FF]/25'
+                            : 'border-white/20 bg-[#070710]'
+                        }`}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={`pointer-events-none inline-block h-3 w-3 rounded-full transition-transform duration-150 ${
+                            hapticsOn
+                              ? 'translate-x-4 bg-[#24D9FF]'
+                              : 'translate-x-0.5 bg-slate-400'
+                          }`}
+                        />
+                      </button>
+                      <span
+                        aria-live="polite"
+                        className={`font-mono text-[9px] uppercase tracking-wider w-6 text-right ${
+                          hapticsOn ? 'text-[#24D9FF]' : 'text-slate-400'
+                        }`}
+                      >
+                        {hapticsOn ? 'ON' : 'OFF'}
+                      </span>
+                    </div>
 
                     <button
                       type="button"

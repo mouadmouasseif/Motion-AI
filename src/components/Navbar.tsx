@@ -39,10 +39,12 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const [query, setQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
+  const [searchPopoverOpen, setSearchPopoverOpen] = useState(false);
   const [highlightedIdx, setHighlightedIdx] = useState(0);
 
   const desktopSearchContainerRef = useRef<HTMLDivElement>(null);
   const desktopInputRef = useRef<HTMLInputElement>(null);
+  const popoverInputRef = useRef<HTMLInputElement>(null);
   const mobileInputRef = useRef<HTMLInputElement>(null);
 
   const navItems = [
@@ -188,9 +190,10 @@ export const Navbar: React.FC<NavbarProps> = ({
   useEffect(() => {
     setMobileOpen(false);
     setSearchFocused(false);
+    setSearchPopoverOpen(false);
   }, [currentPath]);
 
-  // Close desktop dropdown on outside pointer click
+  // Close desktop dropdown / popover on outside pointer click
   useEffect(() => {
     const onPointerDown = (e: PointerEvent) => {
       if (
@@ -198,6 +201,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         !desktopSearchContainerRef.current.contains(e.target as Node)
       ) {
         setSearchFocused(false);
+        setSearchPopoverOpen(false);
       }
     };
     window.addEventListener('pointerdown', onPointerDown);
@@ -216,8 +220,17 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       if ((e.key === '/' && !isTyping) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) {
         e.preventDefault();
-        desktopInputRef.current?.focus();
-        setSearchFocused(true);
+        if (window.innerWidth >= 1536) {
+          desktopInputRef.current?.focus();
+          setSearchFocused(true);
+        } else if (window.innerWidth >= 1024) {
+          setSearchPopoverOpen(true);
+          setSearchFocused(true);
+          window.setTimeout(() => popoverInputRef.current?.focus(), 30);
+        } else {
+          setMobileOpen(true);
+          window.setTimeout(() => mobileInputRef.current?.focus(), 40);
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -234,8 +247,10 @@ export const Navbar: React.FC<NavbarProps> = ({
     triggerHaptic('select');
     setQuery('');
     setSearchFocused(false);
+    setSearchPopoverOpen(false);
     setMobileOpen(false);
     desktopInputRef.current?.blur();
+    popoverInputRef.current?.blur();
     mobileInputRef.current?.blur();
 
     if (item.kind === 'app') {
@@ -248,6 +263,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Escape') {
       setSearchFocused(false);
+      setSearchPopoverOpen(false);
       e.currentTarget.blur();
       return;
     }
@@ -362,8 +378,8 @@ export const Navbar: React.FC<NavbarProps> = ({
             }}
             aria-pressed={active}
             className={`${
-              compact ? 'flex-1 py-2' : 'px-2.5 py-1.5'
-            } text-[11px] font-semibold uppercase tracking-wider rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#24D9FF] ${
+              compact ? 'flex-1 py-2' : 'px-2 py-1'
+            } text-[10px] font-semibold uppercase tracking-wider rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#24D9FF] ${
               active
                 ? 'bg-[#8D3CFF] text-white shadow-sm'
                 : 'text-slate-400 hover:text-white'
@@ -384,7 +400,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           : 'bg-transparent border-b border-transparent'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 xl:gap-6">
+      <div className="max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-6 xl:px-8 h-16 flex items-center justify-between gap-2 xl:gap-4">
         {/* Zone 1: Single-line Brand Wordmark */}
         <button
           type="button"
@@ -392,11 +408,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             triggerHaptic('tap');
             onNavigateRoute('/');
           }}
-          className="inline-flex items-center gap-2.5 text-white hover:opacity-90 transition-opacity whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#24D9FF] rounded-md py-1"
+          className="inline-flex items-center gap-2 text-white hover:opacity-90 transition-opacity whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#24D9FF] rounded-md py-1"
           aria-label="MOTION AI Home"
         >
           <BrandMark size="sm" />
-          <span className="font-display text-xl font-bold tracking-[0.12em] uppercase">
+          <span className="font-display text-base sm:text-lg xl:text-xl font-bold tracking-[0.1em] uppercase">
             MOTION AI
           </span>
         </button>
@@ -404,7 +420,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Zone 2: Clean single-line text navigation links */}
         <nav
           aria-label="Primary navigation"
-          className="hidden lg:flex items-center gap-5 xl:gap-6 text-sm font-medium text-slate-300"
+          className="hidden lg:flex items-center gap-3 xl:gap-4 2xl:gap-5 text-[12px] xl:text-[13px] font-medium text-slate-300 min-w-0"
         >
           {navItems.map((item) => (
             <button
@@ -422,14 +438,79 @@ export const Navbar: React.FC<NavbarProps> = ({
           ))}
         </nav>
 
-        {/* Zone 3: Desktop Search Bar + Language Switcher + Primary CTA + Mobile Controls */}
-        <div className="flex items-center gap-2.5 shrink-0">
-          {/* Desktop Ecosystem Search Bar */}
-          <div
-            ref={desktopSearchContainerRef}
-            className="relative hidden lg:block w-44 xl:w-56"
-          >
-            <div className="relative flex items-center">
+        {/* Zone 3: Desktop Search + Controls + Language Switcher + CTA + Mobile Controls */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {/* Desktop Ecosystem Search: inline on 2xl+, compact popover button on lg–xl */}
+          <div ref={desktopSearchContainerRef} className="relative hidden lg:block">
+            {/* Compact trigger for lg–xl screens (prevents navbar right-edge overflow) */}
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic('soft');
+                setSearchPopoverOpen((prev) => {
+                  const next = !prev;
+                  setSearchFocused(next);
+                  if (next) {
+                    window.setTimeout(() => popoverInputRef.current?.focus(), 30);
+                  }
+                  return next;
+                });
+              }}
+              aria-expanded={searchPopoverOpen}
+              aria-label={t.nav.searchLabel}
+              title={`${t.nav.searchLabel} (/)`}
+              className={`2xl:hidden inline-flex items-center justify-center w-8 h-8 rounded-lg border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#24D9FF] ${
+                searchPopoverOpen
+                  ? 'border-[#24D9FF]/70 bg-[#121426] text-[#24D9FF]'
+                  : 'border-white/12 bg-[#0D0E1B]/90 text-slate-300 hover:text-white hover:border-white/25'
+              }`}
+            >
+              <Search className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+
+            {searchPopoverOpen && (
+              <div className="2xl:hidden absolute right-0 mt-2 w-80 sm:w-96 rounded-xl border border-white/15 bg-[#0B0C18] shadow-[0_24px_60px_-15px_rgba(36,217,255,0.28)] overflow-hidden z-50">
+                <div className="p-2.5 border-b border-white/10">
+                  <div className="relative flex items-center">
+                    <Search
+                      className="pointer-events-none absolute left-2.5 w-3.5 h-3.5 text-slate-400"
+                      aria-hidden="true"
+                    />
+                    <input
+                      ref={popoverInputRef}
+                      type="search"
+                      value={query}
+                      onFocus={() => setSearchFocused(true)}
+                      onChange={(e) => {
+                        setQuery(e.target.value);
+                        setSearchFocused(true);
+                      }}
+                      onKeyDown={handleSearchKeyDown}
+                      placeholder={t.nav.searchPlaceholder}
+                      aria-label={t.nav.searchLabel}
+                      className="w-full pl-8 pr-7 py-1.5 text-xs text-white placeholder-slate-400 rounded-lg border border-white/12 bg-[#0D0E1B] focus:outline-none focus:border-[#24D9FF]/70"
+                    />
+                    {query && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setQuery('');
+                          popoverInputRef.current?.focus();
+                        }}
+                        aria-label={t.nav.searchClear}
+                        className="absolute right-2 text-slate-400 hover:text-white cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+                {renderResultsList()}
+              </div>
+            )}
+
+            {/* Full inline search bar on 2xl+ screens */}
+            <div className="relative hidden 2xl:flex items-center w-48">
               <Search
                 className="pointer-events-none absolute left-2.5 w-3.5 h-3.5 text-slate-400"
                 aria-hidden="true"
@@ -471,18 +552,18 @@ export const Navbar: React.FC<NavbarProps> = ({
               )}
             </div>
 
-            {showDropdown && (
+            {showDropdown && !searchPopoverOpen && (
               <div
                 role="listbox"
                 aria-label={t.nav.searchLabel}
-                className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl border border-white/15 bg-[#0B0C18] shadow-[0_24px_60px_-15px_rgba(36,217,255,0.28)] overflow-hidden z-50"
+                className="hidden 2xl:block absolute right-0 mt-2 w-96 rounded-xl border border-white/15 bg-[#0B0C18] shadow-[0_24px_60px_-15px_rgba(36,217,255,0.28)] overflow-hidden z-50"
               >
                 {renderResultsList()}
               </div>
             )}
           </div>
 
-          {/* Performance Sync Global Toggle */}
+          {/* Performance Sync Global Toggle: icon-only on lg, full label on xl+ */}
           <button
             type="button"
             onClick={() => {
@@ -492,29 +573,33 @@ export const Navbar: React.FC<NavbarProps> = ({
             aria-pressed={isSynced}
             aria-label={t.nav.perfSyncLabel}
             title={t.nav.perfSyncLabel}
-            className={`hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-mono font-semibold uppercase tracking-wider rounded-lg border transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#24D9FF] ${
+            className={`hidden md:inline-flex items-center justify-center gap-1.5 h-8 px-2 xl:px-2.5 text-[10px] font-mono font-semibold uppercase tracking-wider rounded-lg border transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#24D9FF] ${
               isSynced
                 ? 'border-[#24D9FF]/80 bg-[#24D9FF]/15 text-[#24D9FF] shadow-[0_0_18px_-3px_rgba(36,217,255,0.65)]'
                 : 'border-white/12 bg-[#0D0E1B]/90 text-slate-300 hover:text-white hover:border-white/25'
             }`}
           >
             <Radio
-              className={`w-3.5 h-3.5 ${isSynced ? 'text-[#24D9FF]' : 'text-slate-400'}`}
+              className={`w-3.5 h-3.5 shrink-0 ${isSynced ? 'text-[#24D9FF]' : 'text-slate-400'}`}
               aria-hidden="true"
             />
-            <span>{isSynced ? t.nav.perfSyncActive : t.nav.perfSyncIdle}</span>
+            <span className="hidden xl:inline">
+              {isSynced ? t.nav.perfSyncActive : t.nav.perfSyncIdle}
+            </span>
           </button>
 
           <div className="hidden md:flex items-center">
             <PWAInstallButton />
           </div>
 
-          {renderLanguageSwitch(false)}
+          <div className="hidden sm:flex items-center">
+            {renderLanguageSwitch(false)}
+          </div>
 
           <button
             type="button"
             onClick={() => handleNavClick('applications')}
-            className="hidden xl:inline-flex items-center justify-center px-4 py-2 text-xs font-semibold tracking-wider uppercase text-white rounded-lg bg-[#8D3CFF] hover:bg-[#7A28F0] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#24D9FF] shadow-[0_0_24px_-4px_rgba(141,60,255,0.65)]"
+            className="hidden xl:inline-flex items-center justify-center px-3 py-1.5 text-[11px] font-semibold tracking-wider uppercase text-white rounded-lg bg-[#8D3CFF] hover:bg-[#7A28F0] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#24D9FF] shadow-[0_0_24px_-4px_rgba(141,60,255,0.65)]"
           >
             {t.nav.cta}
           </button>

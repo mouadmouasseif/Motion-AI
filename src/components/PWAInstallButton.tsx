@@ -19,8 +19,9 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
     return null;
   }
 
-  const label = language === 'fr' ? 'Installer' : 'Install App';
-  const iosLabel = language === 'fr' ? 'Installer iOS' : 'Install on iOS';
+  const label = language === 'fr' ? 'Installer' : 'Install';
+  const fullLabel = language === 'fr' ? 'Installer l’application' : 'Install App';
+  const iosLabel = language === 'fr' ? 'iOS' : 'iOS App';
 
   if (isInstallable) {
     return (
@@ -30,12 +31,14 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
           triggerHaptic('tap');
           await install();
         }}
+        aria-label={fullLabel}
+        title={fullLabel}
         className={`inline-flex items-center justify-center gap-1.5 font-mono font-semibold uppercase tracking-wider rounded-lg border border-[#24D9FF]/50 bg-[#24D9FF]/10 hover:bg-[#24D9FF]/20 text-[#24D9FF] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#24D9FF] ${
-          compact ? 'w-full py-2.5 px-4 text-xs' : 'px-2.5 py-1.5 text-[11px]'
+          compact ? 'w-full py-2.5 px-4 text-xs' : 'px-2 py-1.5 text-[10px]'
         }`}
       >
-        <Download className="w-3.5 h-3.5" aria-hidden="true" />
-        <span>{label}</span>
+        <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+        <span>{compact ? fullLabel : label}</span>
       </button>
     );
   }
@@ -49,12 +52,14 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
             triggerHaptic('tap');
             setShowIOSGuide(true);
           }}
+          aria-label={fullLabel}
+          title={fullLabel}
           className={`inline-flex items-center justify-center gap-1.5 font-mono font-semibold uppercase tracking-wider rounded-lg border border-white/15 bg-[#0D0E1B] hover:border-[#24D9FF]/50 text-slate-200 hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#24D9FF] ${
-            compact ? 'w-full py-2.5 px-4 text-xs' : 'px-2.5 py-1.5 text-[11px]'
+            compact ? 'w-full py-2.5 px-4 text-xs' : 'px-2 py-1.5 text-[10px]'
           }`}
         >
-          <Share className="w-3.5 h-3.5 text-[#24D9FF]" aria-hidden="true" />
-          <span>{iosLabel}</span>
+          <Share className="w-3.5 h-3.5 text-[#24D9FF] shrink-0" aria-hidden="true" />
+          <span>{compact ? (language === 'fr' ? 'Installer iOS' : 'Install on iOS') : iosLabel}</span>
         </button>
 
         {showIOSGuide && (
